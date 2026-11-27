@@ -2,8 +2,8 @@
 
 > Single source of truth for progress. The agent updates this at the end of every phase and after any significant step. Humans: read this first.
 
-**Last updated:** 2026-11-27T19:33:00+05:30
-**Active phase:** 2 — Auth & roles
+**Last updated:** 2026-11-27T19:43:00+05:30
+**Active phase:** 3 — Sites & buildings
 **Overall status:** DONE_NEEDS_HUMAN_CHECK
 
 ## Phase tracker
@@ -12,7 +12,7 @@
 | 0 | Project memory | DONE_VERIFIED | Created docs/PROJECT_CONTEXT.md, CURRENT.md, .gitignore; git init + local commit | 2026-11-27 |
 | 1 | Setup | DONE_NEEDS_HUMAN_CHECK | backend: `typecheck`, `lint`, `test` (3/3), `build`, `prisma migrate dev --name init`, `curl /api/v1/health` -> 200 `db:"up"`; mobile: `typecheck`, `lint`, `test` (1/1), `expo start` -> `packager-status:running`; NEEDS_HUMAN for device/emulator check | 2026-11-27 |
 | 2 | Auth & roles | DONE_NEEDS_HUMAN_CHECK | backend: `prisma migrate dev --name auth_and_audit`, `typecheck`, `lint` (0 warnings), `test` (2 suites, 11/11), `seed:admin` (idempotent), `build`; mobile: `typecheck`, `lint`, `test` (3 suites, 5/5); NEEDS_HUMAN for device login/restart/role check | 2026-11-27 |
-| 3 | Sites & buildings | NOT_STARTED | | |
+| 3 | Sites & buildings | DONE_NEEDS_HUMAN_CHECK | backend: `prisma migrate dev --name sites_and_buildings`, `typecheck`, `lint`, `test` (3 suites, 16/16), `seed:demo-sites` (idempotent, KGMU + B01–B20), `build`; mobile: `typecheck`, `lint`, `test` (4 suites, 6/6); NEEDS_HUMAN for device Sites/Buildings check | 2026-11-27 |
 | 4 | Planned installation | NOT_STARTED | | |
 | 5 | Visits & progress | NOT_STARTED | | |
 | 6 | Camera / GPS / photos | NOT_STARTED | | |
@@ -22,25 +22,24 @@
 | 9 | QA & deployment | NOT_STARTED | | |
 
 ## Current phase checklist
-- [x] `backend/`: Prisma `User`, `RefreshToken`, `AuditLog` models + migration (`20261127135025_auth_and_audit`)
-- [x] `backend/`: Env validation for JWT, TTLs, and seed admin credentials + `.env.example`
-- [x] `backend/`: Argon2id password hashing, JWT + opaque rotating refresh tokens, `writeAudit` helper
-- [x] `backend/`: `authenticate`, `requireRole`, ownership helper (`assertOwner`), and rate limiters for `/auth/login` and `/auth/refresh`
-- [x] `backend/`: Auth & Users validators, services, controllers, routes, and `npm run seed:admin`
-- [x] `mobile/`: `AuthContext`, `expo-secure-store` refresh token, single-flight 401 refresh interceptor
-- [x] `mobile/`: `LoginScreen`, auth vs tab navigation, `ProfileScreen` (user info + logout), Admin `Users` management, `useRole`/`RoleGate`
-- [x] Tests: backend Supertest auth/role/rate-limit/rotation suite + mobile login validation & `RoleGate` tests
-- [x] Run all checks (`typecheck`, `lint`, `test`, `seed:admin`), update `CURRENT.md`, commit `"Phase 2: auth & roles"`
+- [x] `backend/`: Prisma `Site` and `Building` models + migration (`20261127140909_sites_and_buildings`)
+- [x] `backend/`: Validators, services (with audit logs), controllers, and routes for `/sites` and `/buildings`
+- [x] `backend/`: `npm run seed:demo-sites` idempotent script (KGMU Lucknow with B01–B20)
+- [x] `mobile/`: Sites stack (`SiteListScreen`, `SiteDetailScreen`/`BuildingListScreen`, `BuildingOverviewScreen`)
+- [x] `mobile/`: Admin-only (`RoleGate`) Add/Edit Site, Add/Edit Building, Archive Site confirmation
+- [x] Tests: backend Supertest sites/buildings/permissions/409/archive suite + mobile `SiteListScreen` render & search test
+- [x] Run all checks (`typecheck`, `lint`, `test`, `seed:demo-sites`), update `CURRENT.md`, commit `"Phase 3: sites & buildings"`
 
 ## What works right now (verified)
 - Project memory (`docs/PROJECT_CONTEXT.md`, `CURRENT.md`) and `.gitignore` are in place.
 - `backend/`:
   - Express + TypeScript strict API with Helmet, CORS allowlist, `pino-http` request IDs, Zod env validation, central error envelope, and `GET /api/v1/health`.
-  - Prisma + PostgreSQL models: `AppSetting`, `User`, `RefreshToken`, `AuditLog`.
-  - Argon2id password hashing, JWT access tokens, SHA-256 hashed opaque rotating refresh tokens with reuse detection, rate-limited `/auth/login` & `/auth/refresh`, `authenticate` + `requireRole` + `assertOwner` middleware, `writeAudit` helper, and `npm run seed:admin`.
-  - Full Auth & Users endpoints (`/auth/*`, `/users/*`), verified with 11 passing Supertest tests against PostgreSQL.
+  - Prisma + PostgreSQL models: `AppSetting`, `User`, `RefreshToken`, `AuditLog`, `Site`, `Building`.
+  - Auth & Users: Argon2id passwords, JWT access + rotating hashed refresh tokens, rate-limited `/auth/login` & `/auth/refresh`, `authenticate` + `requireRole` + `assertOwner`, `writeAudit`, `npm run seed:admin`.
+  - Sites & Buildings: CRUD + archive (`DELETE /sites/:id`), paginated search/filter, building progress summary, `GET /buildings/:id/overview`, duplicate 409 & archived-site guards, `npm run seed:demo-sites` (KGMU Lucknow with B01–B20).
 - `mobile/`:
-  - Expo TypeScript strict app with `AuthContext` (`expo-secure-store` refresh token, in-memory access token), single-flight 401 refresh interceptor, `LoginScreen` (React Hook Form + Zod), auth vs app tabs navigation, `ProfileScreen`, Admin-only `UsersScreen`, and `useRole` / `<RoleGate>`.
+  - Auth flow (`LoginScreen`, `AuthContext`, `expo-secure-store`, single-flight 401 refresh, `ProfileScreen`, Admin `UsersScreen`, `useRole`/`RoleGate`).
+  - Sites & Buildings flow (`SiteListScreen` with search, status chips, infinite scroll, pull-to-refresh; `SiteDetailScreen` with building list + admin edit/archive/add building; `BuildingOverviewScreen` skeleton).
 
 ## How to run
 ```bash
@@ -49,6 +48,7 @@ cd backend
 docker compose up -d          # starts PostgreSQL 16 on localhost:5433
 npm run prisma:migrate        # applies migrations
 npm run seed:admin            # creates initial ADMIN from .env (idempotent)
+npm run seed:demo-sites       # creates KGMU Lucknow + 20 buildings B01–B20 (idempotent)
 npm run dev                   # starts API on http://localhost:4000/api/v1
 
 # Mobile (from repo root)
@@ -78,20 +78,17 @@ npm test
 | mobile | `EXPO_PUBLIC_API_URL` | Base URL for backend API (`/api/v1`) | Emulator: `http://10.0.2.2:4000/api/v1`; Physical device: `http://<COMPUTER-LAN-IP>:4000/api/v1` |
 
 ## Manual steps for the human
-1. **Database & seed admin:**
-   - Start PostgreSQL (`cd backend && docker compose up -d` or Neon), ensure `backend/.env` is configured, then run:
-     ```bash
-     cd backend
-     npm run prisma:migrate
-     npm run seed:admin
-     npm run dev
-     ```
-2. **Verify Auth & Roles flow on device or emulator (`NEEDS_HUMAN`):**
-   - Start mobile app (`cd mobile && npm start`) and open on Android emulator or Expo Go (same Wi-Fi, `EXPO_PUBLIC_API_URL` set in `mobile/.env`).
-   - **Login:** Sign in with `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` (`admin@solar.local` / `ChangeMe123!`).
-   - **Session persistence:** Force-close and reopen the app; confirm you remain logged in (no Login screen).
-   - **Create a visitor:** Open **Profile** -> **Manage Users** -> **Add User**, create a `VISITOR` user (e.g. `visitor@solar.local`), and confirm it appears in the list.
-   - **Role check:** Tap **Logout**, sign in as the new `VISITOR` user, open **Profile**, and confirm the **Manage Users** section is hidden.
+1. **Seed demo data (if not already run):**
+   ```bash
+   cd backend
+   npm run seed:admin
+   npm run seed:demo-sites
+   npm run dev
+   ```
+2. **Verify Sites & Buildings on device or emulator (`NEEDS_HUMAN`):**
+   - Sign in as ADMIN (`admin@solar.local` / `ChangeMe123!`) and open the **Sites** tab.
+   - Confirm **KGMU Lucknow** (`KGMU`) appears with **20** buildings, tap it to browse **B01–B20**, and tap a building to view the **Building Overview** skeleton.
+   - Confirm ADMIN sees **Add Site**, **Edit Site**, **Archive**, and **Add Building** controls, while a `VISITOR` or `VIEWER` does not.
 
 ## API endpoints implemented
 | Method | Path | Roles | Phase |
@@ -106,6 +103,16 @@ npm test
 | GET | `/api/v1/users/:id` | `ADMIN` | 2 |
 | PATCH | `/api/v1/users/:id` | `ADMIN` | 2 |
 | PATCH | `/api/v1/users/:id/status` | `ADMIN` | 2 |
+| POST | `/api/v1/sites` | `ADMIN` | 3 |
+| GET | `/api/v1/sites` | Authenticated | 3 |
+| GET | `/api/v1/sites/:id` | Authenticated | 3 |
+| PATCH | `/api/v1/sites/:id` | `ADMIN` | 3 |
+| DELETE | `/api/v1/sites/:id` | `ADMIN` (archives) | 3 |
+| POST | `/api/v1/sites/:siteId/buildings` | `ADMIN` | 3 |
+| GET | `/api/v1/sites/:siteId/buildings` | Authenticated | 3 |
+| GET | `/api/v1/buildings/:id` | Authenticated | 3 |
+| PATCH | `/api/v1/buildings/:id` | `ADMIN` | 3 |
+| GET | `/api/v1/buildings/:id/overview` | Authenticated | 3 |
 
 ## Decisions log
 | Date | Decision | Why |
@@ -121,9 +128,10 @@ npm test
 -
 
 ## Next up
-- Phase 3: Sites & buildings
+- Phase 4: Planned installation
 
 ## Changelog (newest first)
+- 2026-11-27: Phase 3 completed — added `Site` and `Building` models/migrations, `/sites` and `/buildings` endpoints with audit logs, `seed:demo-sites` (KGMU Lucknow + B01–B20), and mobile `SiteListScreen`, `SiteDetailScreen`, and `BuildingOverviewScreen`.
 - 2026-11-27: Phase 2 completed — added `User`, `RefreshToken`, `AuditLog` models, Argon2id auth + rotating refresh tokens, `/auth/*` & `/users/*` endpoints, `seed:admin`, and mobile `AuthContext`, single-flight 401 refresh interceptor, `LoginScreen`, `ProfileScreen`, `UsersScreen`, and `useRole`/`RoleGate`.
 - 2026-11-27: Phase 1 completed — set up `backend/` (Express, Prisma, PostgreSQL, `/api/v1/health`) and `mobile/` (Expo, React Navigation, TanStack Query, theme, reusable 48dp components, health status on Home tab).
 - 2026-11-27: Phase 0 completed — initialized git repository and created `docs/PROJECT_CONTEXT.md`, `CURRENT.md`, and `.gitignore`.

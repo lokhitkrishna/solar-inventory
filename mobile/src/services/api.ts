@@ -1,6 +1,13 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import * as SecureStore from 'expo-secure-store';
 import { AuthUser, PaginatedResponse, Role, UserRecord } from '../types/auth';
+import {
+  BuildingOverview,
+  BuildingRecord,
+  BuildingStatus,
+  SiteRecord,
+  SiteStatus,
+} from '../types/sites';
 
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:4000/api/v1';
@@ -186,5 +193,110 @@ export async function updateUserStatusRequest(
   const response = await api.patch<ApiSuccessEnvelope<UserRecord>>(`/users/${id}/status`, {
     isActive,
   });
+  return response.data.data;
+}
+
+export async function listSitesRequest(params?: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: SiteStatus;
+  includeArchived?: boolean;
+}): Promise<PaginatedResponse<SiteRecord>> {
+  const response = await api.get<ApiSuccessEnvelope<PaginatedResponse<SiteRecord>>>('/sites', {
+    params,
+  });
+  return response.data.data;
+}
+
+export async function getSiteRequest(id: string): Promise<SiteRecord> {
+  const response = await api.get<ApiSuccessEnvelope<SiteRecord>>(`/sites/${id}`);
+  return response.data.data;
+}
+
+export async function createSiteRequest(payload: {
+  siteCode: string;
+  institutionName: string;
+  address?: string | null;
+  city: string;
+  state: string;
+  status?: SiteStatus;
+}): Promise<SiteRecord> {
+  const response = await api.post<ApiSuccessEnvelope<SiteRecord>>('/sites', payload);
+  return response.data.data;
+}
+
+export async function updateSiteRequest(
+  id: string,
+  payload: Partial<{
+    siteCode: string;
+    institutionName: string;
+    address: string | null;
+    city: string;
+    state: string;
+    status: SiteStatus;
+  }>,
+): Promise<SiteRecord> {
+  const response = await api.patch<ApiSuccessEnvelope<SiteRecord>>(`/sites/${id}`, payload);
+  return response.data.data;
+}
+
+export async function archiveSiteRequest(id: string): Promise<SiteRecord> {
+  const response = await api.delete<ApiSuccessEnvelope<SiteRecord>>(`/sites/${id}`);
+  return response.data.data;
+}
+
+export async function listBuildingsRequest(
+  siteId: string,
+  params?: {
+    page?: number;
+    pageSize?: number;
+    search?: string;
+    status?: BuildingStatus;
+  },
+): Promise<PaginatedResponse<BuildingRecord>> {
+  const response = await api.get<ApiSuccessEnvelope<PaginatedResponse<BuildingRecord>>>(
+    `/sites/${siteId}/buildings`,
+    { params },
+  );
+  return response.data.data;
+}
+
+export async function createBuildingRequest(
+  siteId: string,
+  payload: {
+    buildingCode: string;
+    buildingName: string;
+    description?: string | null;
+    status?: BuildingStatus;
+  },
+): Promise<BuildingRecord> {
+  const response = await api.post<ApiSuccessEnvelope<BuildingRecord>>(
+    `/sites/${siteId}/buildings`,
+    payload,
+  );
+  return response.data.data;
+}
+
+export async function updateBuildingRequest(
+  id: string,
+  payload: Partial<{
+    buildingCode: string;
+    buildingName: string;
+    description: string | null;
+    status: BuildingStatus;
+  }>,
+): Promise<BuildingRecord> {
+  const response = await api.patch<ApiSuccessEnvelope<BuildingRecord>>(
+    `/buildings/${id}`,
+    payload,
+  );
+  return response.data.data;
+}
+
+export async function getBuildingOverviewRequest(id: string): Promise<BuildingOverview> {
+  const response = await api.get<ApiSuccessEnvelope<BuildingOverview>>(
+    `/buildings/${id}/overview`,
+  );
   return response.data.data;
 }

@@ -13,6 +13,19 @@ enum Role {
   VIEWER
 }
 
+enum SiteStatus {
+  ACTIVE
+  COMPLETED
+  INACTIVE
+}
+
+enum BuildingStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  ON_HOLD
+}
+
 model AppSetting {
   key       String   @id
   value     String
@@ -33,6 +46,7 @@ model User {
 
   refreshTokens RefreshToken[]
   auditLogs     AuditLog[]
+  createdSites  Site[]
 
   @@index([role])
   @@index([isActive])
@@ -71,4 +85,47 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+model Site {
+  id              String     @id @default(uuid()) @db.Uuid
+  siteCode        String     @unique @map("site_code")
+  institutionName String     @map("institution_name")
+  address         String?
+  city            String
+  state           String
+  latitude        Float?
+  longitude       Float?
+  status          SiteStatus @default(ACTIVE)
+  archivedAt      DateTime?  @map("archived_at")
+  createdById     String     @map("created_by_id") @db.Uuid
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  createdBy User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  buildings Building[]
+
+  @@index([status])
+  @@index([archivedAt])
+  @@index([city])
+  @@map("sites")
+}
+
+model Building {
+  id           String         @id @default(uuid()) @db.Uuid
+  siteId       String         @map("site_id") @db.Uuid
+  buildingCode String         @map("building_code")
+  buildingName String         @map("building_name")
+  description  String?
+  status       BuildingStatus @default(NOT_STARTED)
+  archivedAt   DateTime?      @map("archived_at")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@unique([siteId, buildingCode])
+  @@index([siteId])
+  @@index([status])
+  @@map("buildings")
 }

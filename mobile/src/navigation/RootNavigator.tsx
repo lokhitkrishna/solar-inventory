@@ -4,21 +4,52 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { LoadingView, Screen } from '../components';
 import { useAuth } from '../context/AuthContext';
 import { LoginScreen } from '../screens/auth/LoginScreen';
+import { BuildingOverviewScreen } from '../screens/buildings/BuildingOverviewScreen';
+import { SiteDetailScreen } from '../screens/buildings/SiteDetailScreen';
 import { HomeScreen } from '../screens/dashboard/HomeScreen';
 import { ProfileScreen } from '../screens/profile/ProfileScreen';
 import { UsersScreen } from '../screens/profile/UsersScreen';
-import { SitesScreen } from '../screens/sites/SitesScreen';
+import { SiteListScreen } from '../screens/sites/SiteListScreen';
 import { VisitsScreen } from '../screens/visits/VisitsScreen';
 import { colors } from '../theme';
 import {
   AuthStackParamList,
   ProfileStackParamList,
   RootTabParamList,
+  SitesStackParamList,
 } from '../types/navigation';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
+const SitesStack = createNativeStackNavigator<SitesStackParamList>();
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
 const Tab = createBottomTabNavigator<RootTabParamList>();
+
+function SitesNavigator() {
+  return (
+    <SitesStack.Navigator
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.textPrimary,
+      }}
+    >
+      <SitesStack.Screen
+        name="SiteList"
+        component={SiteListScreen}
+        options={{ title: 'Sites' }}
+      />
+      <SitesStack.Screen
+        name="SiteDetail"
+        component={SiteDetailScreen}
+        options={({ route }) => ({ title: route.params.title ?? 'Site Details' })}
+      />
+      <SitesStack.Screen
+        name="BuildingOverview"
+        component={BuildingOverviewScreen}
+        options={({ route }) => ({ title: route.params.title ?? 'Building Overview' })}
+      />
+    </SitesStack.Navigator>
+  );
+}
 
 function ProfileNavigator() {
   return (
@@ -62,7 +93,11 @@ function AppTabs() {
       }}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Sites" component={SitesScreen} />
+      <Tab.Screen
+        name="Sites"
+        component={SitesNavigator}
+        options={{ headerShown: false }}
+      />
       <Tab.Screen name="Visits" component={VisitsScreen} />
       <Tab.Screen
         name="Profile"
