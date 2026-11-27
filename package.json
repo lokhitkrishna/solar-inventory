@@ -1,0 +1,22 @@
+{
+  "name": "solar-inventory-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Solar Installation Progress Monitoring App",
+  "scripts": {
+    "backend:dev": "npm --prefix backend run dev",
+    "backend:build": "npm --prefix backend run build",
+    "backend:start": "npm --prefix backend run start",
+    "backend:lint": "npm --prefix backend run lint",
+    "backend:typecheck": "npm --prefix backend run typecheck",
+    "backend:test": "npm --prefix backend test",
+    "backend:migrate": "npm --prefix backend run prisma:migrate",
+    "mobile:start": "npm --prefix mobile run start",
+    "mobile:lint": "npm --prefix mobile run lint",
+    "mobile:typecheck": "npm --prefix mobile run typecheck",
+    "mobile:test": "npm --prefix mobile test",
+    "lint": "npm --prefix backend run lint && npm --prefix mobile run lint",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix mobile run typecheck",
+    "test": "npm --prefix backend test && npm --prefix mobile test"
+  }
+}
