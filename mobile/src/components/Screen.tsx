@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing } from '../theme';
+import { OfflineBanner } from './OfflineBanner';
 
 interface ScreenProps {
   children: React.ReactNode;
@@ -12,6 +13,7 @@ interface ScreenProps {
 export function Screen({ children, scroll = false, style }: ScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+      <OfflineBanner />
       {scroll ? (
         <ScrollView contentContainerStyle={[styles.container, style]}>{children}</ScrollView>
       ) : (

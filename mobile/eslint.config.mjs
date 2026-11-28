@@ -7,7 +7,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   prettierConfig,
   {
-    ignores: ['node_modules/**', '.expo/**', 'dist/**', 'jest.config.js'],
+    ignores: ['node_modules/**', '.expo/**', 'dist/**', 'jest.config.js', 'jest.setup.js'],
   },
   {
     rules: {
