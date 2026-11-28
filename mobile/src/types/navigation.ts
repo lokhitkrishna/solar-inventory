@@ -13,6 +13,14 @@ export type SitesStackParamList = {
     title?: string;
   };
   PlanHistory: { buildingId: string; siteId: string; title?: string };
+  ActualProgress: { visitId: string; title?: string };
+  VisitSummary: { visitId: string; title?: string };
+};
+
+export type VisitsStackParamList = {
+  VisitsList: undefined;
+  ActualProgress: { visitId: string; title?: string };
+  VisitSummary: { visitId: string; title?: string };
 };
 
 export type ProfileStackParamList = {

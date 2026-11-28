@@ -11,6 +11,13 @@ import {
   SiteRecord,
   SiteStatus,
 } from '../types/sites';
+import {
+  EquipmentObservationRecord,
+  VisitComparisonDetail,
+  VisitListItem,
+  VisitRecord,
+  VisitStatus,
+} from '../types/visits';
 
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:4000/api/v1';
@@ -358,4 +365,102 @@ export async function getPlanVersionRequest(
     `/buildings/${buildingId}/planned-installation/versions/${version}`,
   );
   return response.data.data;
+}
+
+export async function createVisitRequest(payload: {
+  buildingId: string;
+  progressStatus?: BuildingStatus;
+  remarks?: string | null;
+  clientVisitId?: string;
+}): Promise<VisitRecord> {
+  const response = await api.post<ApiSuccessEnvelope<VisitRecord>>('/visits', payload);
+  return response.data.data;
+}
+
+export async function listVisitsRequest(params?: {
+  page?: number;
+  pageSize?: number;
+  buildingId?: string;
+  status?: VisitStatus;
+}): Promise<PaginatedResponse<VisitListItem>> {
+  const response = await api.get<ApiSuccessEnvelope<PaginatedResponse<VisitListItem>>>('/visits', {
+    params,
+  });
+  return response.data.data;
+}
+
+export async function listBuildingVisitsRequest(
+  buildingId: string,
+  params?: { page?: number; pageSize?: number },
+): Promise<PaginatedResponse<VisitListItem>> {
+  const response = await api.get<ApiSuccessEnvelope<PaginatedResponse<VisitListItem>>>(
+    `/buildings/${buildingId}/visits`,
+    { params },
+  );
+  return response.data.data;
+}
+
+export async function getVisitRequest(id: string): Promise<VisitRecord> {
+  const response = await api.get<ApiSuccessEnvelope<VisitRecord>>(`/visits/${id}`);
+  return response.data.data;
+}
+
+export async function updateVisitRequest(
+  id: string,
+  payload: { progressStatus?: BuildingStatus; remarks?: string | null },
+): Promise<VisitRecord> {
+  const response = await api.patch<ApiSuccessEnvelope<VisitRecord>>(`/visits/${id}`, payload);
+  return response.data.data;
+}
+
+export async function submitVisitRequest(
+  id: string,
+  payload?: { progressStatus?: BuildingStatus; remarks?: string | null },
+): Promise<VisitRecord> {
+  const response = await api.post<ApiSuccessEnvelope<VisitRecord>>(
+    `/visits/${id}/submit`,
+    payload ?? {},
+  );
+  return response.data.data;
+}
+
+export async function getVisitComparisonRequest(id: string): Promise<VisitComparisonDetail> {
+  const response = await api.get<ApiSuccessEnvelope<VisitComparisonDetail>>(
+    `/visits/${id}/comparison`,
+  );
+  return response.data.data;
+}
+
+export async function addExtraObservationRequest(
+  visitId: string,
+  payload: {
+    equipmentType: EquipmentType;
+    make?: string | null;
+    specification?: string | null;
+    capacity?: number | null;
+    capacityUnit?: string | null;
+    actualQuantity: number;
+    remarks?: string | null;
+  },
+): Promise<EquipmentObservationRecord> {
+  const response = await api.post<ApiSuccessEnvelope<EquipmentObservationRecord>>(
+    `/visits/${visitId}/equipment`,
+    payload,
+  );
+  return response.data.data;
+}
+
+export async function updateObservationRequest(
+  observationId: string,
+  payload: { actualQuantity?: number | null; remarks?: string | null },
+): Promise<EquipmentObservationRecord> {
+  const response = await api.patch<ApiSuccessEnvelope<EquipmentObservationRecord>>(
+    `/equipment/${observationId}`,
+    payload,
+  );
+  return response.data.data;
+}
+
+export async function deleteObservationRequest(observationId: string): Promise<void> {
+  await api.delete(`/equipment/${observationId}`);
 }

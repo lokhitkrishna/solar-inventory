@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
 import {
   Button,
   Card,
@@ -12,7 +13,13 @@ import {
   RoleGate,
   Screen,
 } from '../../components';
-import { getBuildingOverviewRequest, updateBuildingRequest } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
+import {
+  createVisitRequest,
+  getBuildingOverviewRequest,
+  listBuildingVisitsRequest,
+  updateBuildingRequest,
+} from '../../services/api';
 import { colors, spacing, typography } from '../../theme';
 import { SitesStackParamList } from '../../types/navigation';
 
@@ -20,6 +27,7 @@ type Props = NativeStackScreenProps<SitesStackParamList, 'BuildingOverview'>;
 
 export function BuildingOverviewScreen({ route, navigation }: Props) {
   const { buildingId } = route.params;
+  const { user } = useAuth();
   const queryClient = useQueryClient();
 
   const [showEdit, setShowEdit] = useState(false);
@@ -29,6 +37,11 @@ export function BuildingOverviewScreen({ route, navigation }: Props) {
   const overviewQuery = useQuery({
     queryKey: ['building-overview', buildingId],
     queryFn: () => getBuildingOverviewRequest(buildingId),
+  });
+
+  const visitsQuery = useQuery({
+    queryKey: ['building-visits', buildingId],
+    queryFn: () => listBuildingVisitsRequest(buildingId, { page: 1, pageSize: 20 }),
   });
 
   const updateMutation = useMutation({
@@ -42,6 +55,22 @@ export function BuildingOverviewScreen({ route, navigation }: Props) {
           queryKey: ['buildings', overviewQuery.data.site.id],
         });
       }
+    },
+  });
+
+  const startVisitMutation = useMutation({
+    mutationFn: () => createVisitRequest({ buildingId }),
+    onSuccess: async (visit) => {
+      await queryClient.invalidateQueries({ queryKey: ['building-visits', buildingId] });
+      await queryClient.invalidateQueries({ queryKey: ['visits'] });
+      navigation.navigate('ActualProgress', { visitId: visit.id });
+    },
+    onError: (err) => {
+      const msg = axios.isAxiosError(err)
+        ? ((err.response?.data as { error?: { message?: string } } | undefined)?.error
+            ?.message ?? 'Could not start visit')
+        : 'Could not start visit';
+      Alert.alert('Cannot Start Visit', msg);
     },
   });
 
@@ -64,7 +93,7 @@ export function BuildingOverviewScreen({ route, navigation }: Props) {
     );
   }
 
-  const { building, site, plan } = overviewQuery.data;
+  const { building, site, plan, latestVisit } = overviewQuery.data;
 
   const toggleEdit = () => {
     setEditName(building.buildingName);
@@ -164,19 +193,67 @@ export function BuildingOverviewScreen({ route, navigation }: Props) {
         </View>
       </Card>
 
+      {latestVisit ? (
+        <Card>
+          <Text style={styles.sectionTitle}>Latest Visit (#{latestVisit.visitNumber})</Text>
+          <Text style={styles.meta}>
+            {latestVisit.visitor.name} • {latestVisit.status} •{' '}
+            {latestVisit.overallCompletionPercentage}% complete
+          </Text>
+        </Card>
+      ) : null}
+
       <Card>
         <Text style={styles.sectionTitle}>Visit History</Text>
-        <EmptyView
-          title="No visits yet"
-          description="Submitted and draft visits will appear here."
-        />
+        {visitsQuery.isLoading ? (
+          <LoadingView message="Loading visits..." />
+        ) : !visitsQuery.data || visitsQuery.data.items.length === 0 ? (
+          <EmptyView
+            title="No visits yet"
+            description="Submitted and draft visits will appear here."
+          />
+        ) : (
+          visitsQuery.data.items.map((v) => {
+            const canEdit = v.status === 'DRAFT' && v.visitorId === user?.id;
+            return (
+              <Pressable
+                key={v.id}
+                style={styles.visitRow}
+                onPress={() =>
+                  canEdit
+                    ? navigation.navigate('ActualProgress', { visitId: v.id })
+                    : navigation.navigate('VisitSummary', { visitId: v.id })
+                }
+              >
+                <View>
+                  <Text style={styles.visitTitle}>
+                    Visit #{v.visitNumber} ({v.status})
+                  </Text>
+                  <Text style={styles.meta}>
+                    {v.visitor.name} • {new Date(v.visitDate).toLocaleDateString()} •{' '}
+                    {v.comparisonSummary.overallCompletionPercentage}%
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })
+        )}
       </Card>
 
-      <Button
-        title="Start New Visit (Available in Phase 5)"
-        onPress={() => undefined}
-        disabled
-      />
+      <RoleGate roles={['ADMIN', 'VISITOR']}>
+        <Button
+          title="Start New Visit"
+          onPress={() => startVisitMutation.mutate()}
+          loading={startVisitMutation.isPending}
+          disabled={!plan}
+          testID="start-new-visit-button"
+        />
+        {!plan ? (
+          <Text style={styles.hintText}>
+            Add a planned installation before starting a visit.
+          </Text>
+        ) : null}
+      </RoleGate>
     </Screen>
   );
 }
@@ -245,5 +322,21 @@ const styles = StyleSheet.create({
   },
   flexButton: {
     flex: 1,
+  },
+  visitRow: {
+    paddingVertical: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  visitTitle: {
+    fontSize: typography.body,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  hintText: {
+    fontSize: typography.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.xs,
   },
 });

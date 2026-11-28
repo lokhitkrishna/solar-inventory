@@ -1,18 +1,29 @@
-import { Building, BuildingStatus, Prisma, Site } from '@prisma/client';
+import { Building, BuildingStatus, Prisma, Site, VisitStatus } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { AppError } from '../utils/errors';
 import { writeAudit } from './audit.service';
 import { getPlanSummaryForOverview, OverviewPlanSummary } from './plans.service';
+import { computeVisitComparison } from './visits.service';
 
 export interface BuildingListItem extends Building {
   lastVisitDate: string | null;
+}
+
+export interface LatestVisitOverview {
+  id: string;
+  visitNumber: number;
+  visitDate: Date;
+  status: VisitStatus;
+  progressStatus: BuildingStatus;
+  visitor: { id: string; name: string };
+  overallCompletionPercentage: number;
 }
 
 export interface BuildingOverview {
   building: Building;
   site: Site;
   plan: OverviewPlanSummary | null;
-  latestVisit: null;
+  latestVisit: LatestVisitOverview | null;
   visitCount: number;
 }
 
@@ -141,6 +152,13 @@ export async function listBuildings(params: ListBuildingsParams): Promise<{
   const [rows, total] = await Promise.all([
     prisma.building.findMany({
       where,
+      include: {
+        visits: {
+          orderBy: [{ visitDate: 'desc' }, { visitNumber: 'desc' }],
+          take: 1,
+          select: { visitDate: true },
+        },
+      },
       orderBy: { buildingCode: 'asc' },
       skip: (params.page - 1) * params.pageSize,
       take: params.pageSize,
@@ -148,9 +166,9 @@ export async function listBuildings(params: ListBuildingsParams): Promise<{
     prisma.building.count({ where }),
   ]);
 
-  const items: BuildingListItem[] = rows.map((b) => ({
+  const items: BuildingListItem[] = rows.map(({ visits, ...b }) => ({
     ...b,
-    lastVisitDate: null,
+    lastVisitDate: visits[0]?.visitDate.toISOString() ?? null,
   }));
 
   return {
@@ -187,13 +205,38 @@ export async function getBuildingOverview(id: string): Promise<BuildingOverview>
   }
 
   const { site, ...building } = row;
-  const plan = await getPlanSummaryForOverview(id);
+  const [plan, visitCount, latestVisitRow] = await Promise.all([
+    getPlanSummaryForOverview(id),
+    prisma.visit.count({ where: { buildingId: id } }),
+    prisma.visit.findFirst({
+      where: { buildingId: id },
+      orderBy: [{ visitDate: 'desc' }, { visitNumber: 'desc' }],
+      include: {
+        visitor: { select: { id: true, name: true } },
+        observations: true,
+      },
+    }),
+  ]);
+
+  const latestVisit: LatestVisitOverview | null = latestVisitRow
+    ? {
+        id: latestVisitRow.id,
+        visitNumber: latestVisitRow.visitNumber,
+        visitDate: latestVisitRow.visitDate,
+        status: latestVisitRow.status,
+        progressStatus: latestVisitRow.progressStatus,
+        visitor: latestVisitRow.visitor,
+        overallCompletionPercentage: computeVisitComparison(latestVisitRow.observations)
+          .overallCompletionPercentage,
+      }
+    : null;
+
   return {
     building,
     site,
     plan,
-    latestVisit: null,
-    visitCount: 0,
+    latestVisit,
+    visitCount,
   };
 }
 

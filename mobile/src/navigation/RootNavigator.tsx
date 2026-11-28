@@ -12,6 +12,8 @@ import { HomeScreen } from '../screens/dashboard/HomeScreen';
 import { ProfileScreen } from '../screens/profile/ProfileScreen';
 import { UsersScreen } from '../screens/profile/UsersScreen';
 import { SiteListScreen } from '../screens/sites/SiteListScreen';
+import { ActualProgressScreen } from '../screens/visits/ActualProgressScreen';
+import { VisitSummaryScreen } from '../screens/visits/VisitSummaryScreen';
 import { VisitsScreen } from '../screens/visits/VisitsScreen';
 import { colors } from '../theme';
 import {
@@ -19,10 +21,12 @@ import {
   ProfileStackParamList,
   RootTabParamList,
   SitesStackParamList,
+  VisitsStackParamList,
 } from '../types/navigation';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const SitesStack = createNativeStackNavigator<SitesStackParamList>();
+const VisitsStack = createNativeStackNavigator<VisitsStackParamList>();
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
 const Tab = createBottomTabNavigator<RootTabParamList>();
 
@@ -59,7 +63,44 @@ function SitesNavigator() {
         component={PlanHistoryScreen}
         options={({ route }) => ({ title: route.params.title ?? 'Plan History' })}
       />
+      <SitesStack.Screen
+        name="ActualProgress"
+        component={ActualProgressScreen}
+        options={({ route }) => ({ title: route.params.title ?? 'Actual Progress' })}
+      />
+      <SitesStack.Screen
+        name="VisitSummary"
+        component={VisitSummaryScreen}
+        options={({ route }) => ({ title: route.params.title ?? 'Visit Summary' })}
+      />
     </SitesStack.Navigator>
+  );
+}
+
+function VisitsNavigator() {
+  return (
+    <VisitsStack.Navigator
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.textPrimary,
+      }}
+    >
+      <VisitsStack.Screen
+        name="VisitsList"
+        component={VisitsScreen}
+        options={{ title: 'Visits' }}
+      />
+      <VisitsStack.Screen
+        name="ActualProgress"
+        component={ActualProgressScreen}
+        options={({ route }) => ({ title: route.params.title ?? 'Actual Progress' })}
+      />
+      <VisitsStack.Screen
+        name="VisitSummary"
+        component={VisitSummaryScreen}
+        options={({ route }) => ({ title: route.params.title ?? 'Visit Summary' })}
+      />
+    </VisitsStack.Navigator>
   );
 }
 
@@ -110,7 +151,11 @@ function AppTabs() {
         component={SitesNavigator}
         options={{ headerShown: false }}
       />
-      <Tab.Screen name="Visits" component={VisitsScreen} />
+      <Tab.Screen
+        name="Visits"
+        component={VisitsNavigator}
+        options={{ headerShown: false }}
+      />
       <Tab.Screen
         name="Profile"
         component={ProfileNavigator}

@@ -92,10 +92,20 @@ export interface OverviewPlanSummary {
   items: PlanItemRecord[];
 }
 
+export interface LatestVisitOverview {
+  id: string;
+  visitNumber: number;
+  visitDate: string;
+  status: 'DRAFT' | 'SUBMITTED';
+  progressStatus: BuildingStatus;
+  visitor: { id: string; name: string };
+  overallCompletionPercentage: number;
+}
+
 export interface BuildingOverview {
   building: Omit<BuildingRecord, 'lastVisitDate'>;
   site: Omit<SiteRecord, 'buildingCount' | 'progressSummary'>;
   plan: OverviewPlanSummary | null;
-  latestVisit: null;
+  latestVisit: LatestVisitOverview | null;
   visitCount: number;
 }

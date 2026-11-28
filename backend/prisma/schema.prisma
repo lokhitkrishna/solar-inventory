@@ -33,6 +33,11 @@ enum EquipmentType {
   OTHER
 }
 
+enum VisitStatus {
+  DRAFT
+  SUBMITTED
+}
+
 model AppSetting {
   key       String   @id
   value     String
@@ -42,19 +47,20 @@ model AppSetting {
 }
 
 model User {
-  id           String         @id @default(uuid()) @db.Uuid
+  id           String   @id @default(uuid()) @db.Uuid
   name         String
-  email        String         @unique
-  passwordHash String         @map("password_hash")
-  role         Role           @default(VISITOR)
-  isActive     Boolean        @default(true) @map("is_active")
-  createdAt    DateTime       @default(now()) @map("created_at")
-  updatedAt    DateTime       @updatedAt @map("updated_at")
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(VISITOR)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
   refreshTokens RefreshToken[]
   auditLogs     AuditLog[]
   createdSites  Site[]
   planVersions  PlanVersion[]
+  visits        Visit[]
 
   @@index([role])
   @@index([isActive])
@@ -132,6 +138,7 @@ model Building {
 
   site         Site          @relation(fields: [siteId], references: [id], onDelete: Cascade)
   planVersions PlanVersion[]
+  visits       Visit[]
 
   @@unique([siteId, buildingCode])
   @@index([siteId])
@@ -140,17 +147,18 @@ model Building {
 }
 
 model PlanVersion {
-  id          String     @id @default(uuid()) @db.Uuid
-  buildingId  String     @map("building_id") @db.Uuid
+  id          String   @id @default(uuid()) @db.Uuid
+  buildingId  String   @map("building_id") @db.Uuid
   version     Int
-  isCurrent   Boolean    @default(true) @map("is_current")
-  changeNote  String?    @map("change_note")
-  createdById String     @map("created_by_id") @db.Uuid
-  createdAt   DateTime   @default(now()) @map("created_at")
+  isCurrent   Boolean  @default(true) @map("is_current")
+  changeNote  String?  @map("change_note")
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
 
   building  Building   @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   createdBy User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
   items     PlanItem[]
+  visits    Visit[]
 
   @@unique([buildingId, version])
   @@index([buildingId])
@@ -168,8 +176,63 @@ model PlanItem {
   quantity      Int
   sortOrder     Int           @default(0) @map("sort_order")
 
-  planVersion PlanVersion @relation(fields: [planVersionId], references: [id], onDelete: Cascade)
+  planVersion  PlanVersion            @relation(fields: [planVersionId], references: [id], onDelete: Cascade)
+  observations EquipmentObservation[]
 
   @@index([planVersionId])
   @@map("plan_items")
+}
+
+model Visit {
+  id             String         @id @default(uuid()) @db.Uuid
+  buildingId     String         @map("building_id") @db.Uuid
+  visitorId      String         @map("visitor_id") @db.Uuid
+  planVersionId  String         @map("plan_version_id") @db.Uuid
+  visitNumber    Int            @map("visit_number")
+  visitDate      DateTime       @default(now()) @map("visit_date")
+  status         VisitStatus    @default(DRAFT)
+  progressStatus BuildingStatus @default(IN_PROGRESS) @map("progress_status")
+  remarks        String?
+  latitude       Float?
+  longitude      Float?
+  accuracyMeters Float?         @map("accuracy_meters")
+  clientVisitId  String?        @unique @map("client_visit_id")
+  deviceId       String?        @map("device_id")
+  submittedAt    DateTime?      @map("submitted_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  building     Building               @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  visitor      User                   @relation(fields: [visitorId], references: [id], onDelete: Restrict)
+  planVersion  PlanVersion            @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
+  observations EquipmentObservation[]
+
+  @@unique([buildingId, visitNumber])
+  @@index([buildingId])
+  @@index([visitorId])
+  @@index([visitDate])
+  @@index([status])
+  @@map("visits")
+}
+
+model EquipmentObservation {
+  id              String        @id @default(uuid()) @db.Uuid
+  visitId         String        @map("visit_id") @db.Uuid
+  planItemId      String?       @map("plan_item_id") @db.Uuid
+  equipmentType   EquipmentType @map("equipment_type")
+  make            String?
+  specification   String?
+  capacity        Float?
+  capacityUnit    String?       @map("capacity_unit")
+  plannedQuantity Int           @default(0) @map("planned_quantity")
+  actualQuantity  Int?          @map("actual_quantity")
+  remarks         String?
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  visit    Visit     @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  planItem PlanItem? @relation(fields: [planItemId], references: [id], onDelete: SetNull)
+
+  @@index([visitId])
+  @@map("equipment_observations")
 }
