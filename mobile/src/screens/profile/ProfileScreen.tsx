@@ -29,10 +29,16 @@ export function ProfileScreen({ navigation }: Props) {
       </Card>
 
       <Card>
-        <Text style={styles.sectionTitle}>Reports</Text>
+        <Text style={styles.sectionTitle}>Reports & Sync</Text>
         <Button
           title="Reports & Exports"
           onPress={() => navigation.navigate('Reports')}
+          variant="secondary"
+          style={styles.actionBtn}
+        />
+        <Button
+          title="Offline Sync Queue"
+          onPress={() => navigation.navigate('SyncQueue')}
           variant="secondary"
         />
       </Card>
@@ -94,6 +100,9 @@ const styles = StyleSheet.create({
     fontSize: typography.subtitle,
     fontWeight: '600',
     color: colors.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  actionBtn: {
     marginBottom: spacing.sm,
   },
 });

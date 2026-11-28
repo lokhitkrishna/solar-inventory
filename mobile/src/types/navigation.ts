@@ -29,6 +29,7 @@ export type ProfileStackParamList = {
   ProfileHome: undefined;
   Users: undefined;
   Reports: undefined;
+  SyncQueue: undefined;
 };
 
 export type RootTabParamList = {

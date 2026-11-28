@@ -11,6 +11,7 @@ import { SiteDetailScreen } from '../screens/buildings/SiteDetailScreen';
 import { HomeScreen } from '../screens/dashboard/HomeScreen';
 import { VisitPhotosScreen } from '../screens/photos/VisitPhotosScreen';
 import { ProfileScreen } from '../screens/profile/ProfileScreen';
+import { SyncQueueScreen } from '../screens/profile/SyncQueueScreen';
 import { UsersScreen } from '../screens/profile/UsersScreen';
 import { ReportsScreen } from '../screens/reports/ReportsScreen';
 import { SiteListScreen } from '../screens/sites/SiteListScreen';
@@ -138,6 +139,11 @@ function ProfileNavigator() {
         name="Reports"
         component={ReportsScreen}
         options={{ title: 'Reports' }}
+      />
+      <ProfileStack.Screen
+        name="SyncQueue"
+        component={SyncQueueScreen}
+        options={{ title: 'Sync Queue' }}
       />
     </ProfileStack.Navigator>
   );

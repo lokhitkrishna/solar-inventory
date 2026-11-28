@@ -562,3 +562,75 @@ export async function fetchDashboardRecentVisits(limit = 5): Promise<
   >('/dashboard/recent-visits', { params: { limit } });
   return response.data.data;
 }
+
+export interface SyncVisitOutcome {
+  clientVisitId: string;
+  status: 'SYNCED' | 'FAILED';
+  visitId?: string;
+  visitNumber?: number;
+  code?: string;
+  message?: string;
+}
+
+export interface SyncPhotoOutcome {
+  clientPhotoId: string;
+  status: 'SYNCED' | 'UPLOAD_REQUIRED' | 'FAILED';
+  photoId?: string;
+  visitId?: string;
+  storageKey?: string;
+  uploadUrl?: string;
+  code?: string;
+  message?: string;
+}
+
+export async function syncVisitsRequest(
+  visits: Array<{
+    clientVisitId: string;
+    buildingId: string;
+    planVersionId: string;
+    visitDate: string;
+    status: VisitStatus;
+    progressStatus: BuildingStatus;
+    remarks?: string | null;
+    observations: Array<{
+      planItemId?: string | null;
+      equipmentType: EquipmentType;
+      make?: string | null;
+      specification?: string | null;
+      capacity?: number | null;
+      capacityUnit?: string | null;
+      plannedQuantity: number;
+      actualQuantity?: number | null;
+      remarks?: string | null;
+    }>;
+  }>,
+): Promise<{ results: SyncVisitOutcome[] }> {
+  const response = await api.post<ApiSuccessEnvelope<{ results: SyncVisitOutcome[] }>>(
+    '/sync/visits',
+    { visits },
+  );
+  return response.data.data;
+}
+
+export async function syncPhotosRequest(
+  photos: Array<{
+    clientPhotoId: string;
+    clientVisitId: string;
+    mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+    fileSize: number;
+    category: PhotoCategory;
+    latitude?: number | null;
+    longitude?: number | null;
+    accuracyMeters?: number | null;
+    capturedAt: string;
+    width?: number | null;
+    height?: number | null;
+    storageKey?: string;
+  }>,
+): Promise<{ results: SyncPhotoOutcome[] }> {
+  const response = await api.post<ApiSuccessEnvelope<{ results: SyncPhotoOutcome[] }>>(
+    '/sync/photos',
+    { photos },
+  );
+  return response.data.data;
+}
