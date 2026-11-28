@@ -2,8 +2,8 @@
 
 > Single source of truth for progress. The agent updates this at the end of every phase and after any significant step. Humans: read this first.
 
-**Last updated:** 2026-11-27T19:43:00+05:30
-**Active phase:** 3 — Sites & buildings
+**Last updated:** 2026-11-28T11:55:00+05:30
+**Active phase:** 4 — Planned installation
 **Overall status:** DONE_NEEDS_HUMAN_CHECK
 
 ## Phase tracker
@@ -13,7 +13,7 @@
 | 1 | Setup | DONE_NEEDS_HUMAN_CHECK | backend: `typecheck`, `lint`, `test` (3/3), `build`, `prisma migrate dev --name init`, `curl /api/v1/health` -> 200 `db:"up"`; mobile: `typecheck`, `lint`, `test` (1/1), `expo start` -> `packager-status:running`; NEEDS_HUMAN for device/emulator check | 2026-11-27 |
 | 2 | Auth & roles | DONE_NEEDS_HUMAN_CHECK | backend: `prisma migrate dev --name auth_and_audit`, `typecheck`, `lint` (0 warnings), `test` (2 suites, 11/11), `seed:admin` (idempotent), `build`; mobile: `typecheck`, `lint`, `test` (3 suites, 5/5); NEEDS_HUMAN for device login/restart/role check | 2026-11-27 |
 | 3 | Sites & buildings | DONE_NEEDS_HUMAN_CHECK | backend: `prisma migrate dev --name sites_and_buildings`, `typecheck`, `lint`, `test` (3 suites, 16/16), `seed:demo-sites` (idempotent, KGMU + B01–B20), `build`; mobile: `typecheck`, `lint`, `test` (4 suites, 6/6); NEEDS_HUMAN for device Sites/Buildings check | 2026-11-27 |
-| 4 | Planned installation | NOT_STARTED | | |
+| 4 | Planned installation | DONE_NEEDS_HUMAN_CHECK | backend: `prisma migrate dev --name planned_installation` (partial unique index), `typecheck`, `lint`, `test` (4 suites, 20/20), `seed:demo-sites` (B01 plan, idempotent), `build`; mobile: `typecheck`, `lint`, `test` (5 suites, 8/8); NEEDS_HUMAN for device plan edit/history check | 2026-11-28 |
 | 5 | Visits & progress | NOT_STARTED | | |
 | 6 | Camera / GPS / photos | NOT_STARTED | | |
 | 7 | Reports, dashboard, web page | NOT_STARTED | | |
@@ -22,24 +22,22 @@
 | 9 | QA & deployment | NOT_STARTED | | |
 
 ## Current phase checklist
-- [x] `backend/`: Prisma `Site` and `Building` models + migration (`20261127140909_sites_and_buildings`)
-- [x] `backend/`: Validators, services (with audit logs), controllers, and routes for `/sites` and `/buildings`
-- [x] `backend/`: `npm run seed:demo-sites` idempotent script (KGMU Lucknow with B01–B20)
-- [x] `mobile/`: Sites stack (`SiteListScreen`, `SiteDetailScreen`/`BuildingListScreen`, `BuildingOverviewScreen`)
-- [x] `mobile/`: Admin-only (`RoleGate`) Add/Edit Site, Add/Edit Building, Archive Site confirmation
-- [x] Tests: backend Supertest sites/buildings/permissions/409/archive suite + mobile `SiteListScreen` render & search test
-- [x] Run all checks (`typecheck`, `lint`, `test`, `seed:demo-sites`), update `CURRENT.md`, commit `"Phase 3: sites & buildings"`
+- [x] `backend/`: Prisma `PlanVersion` & `PlanItem` models + migration with partial unique index (`WHERE is_current = true`)
+- [x] `backend/`: Validators, copy-on-write versioned service (with diff audit logs), controllers, routes, and `GET /buildings/:id/overview` plan summary
+- [x] `backend/`: Extend `seed:demo-sites` so KGMU `B01` has a realistic plan (250 × 580 Wp modules, 6 × 50 kW inverters, 2 ACDB)
+- [x] `mobile/`: `PlannedInstallationScreen` (4 equipment sections, React Hook Form field arrays + Zod, quantity steppers, changeNote modal, copy-from-building)
+- [x] `mobile/`: `PlanHistoryScreen` + read-only version viewer + `BuildingOverviewScreen` plan summary
+- [x] Tests: backend Supertest versioning/concurrency/permissions/validation suite + mobile dynamic form & read-only tests
+- [x] Run all checks (`typecheck`, `lint`, `test`, `seed:demo-sites`), update `CURRENT.md`, commit `"Phase 4: planned installation"`
 
 ## What works right now (verified)
 - Project memory (`docs/PROJECT_CONTEXT.md`, `CURRENT.md`) and `.gitignore` are in place.
 - `backend/`:
   - Express + TypeScript strict API with Helmet, CORS allowlist, `pino-http` request IDs, Zod env validation, central error envelope, and `GET /api/v1/health`.
-  - Prisma + PostgreSQL models: `AppSetting`, `User`, `RefreshToken`, `AuditLog`, `Site`, `Building`.
-  - Auth & Users: Argon2id passwords, JWT access + rotating hashed refresh tokens, rate-limited `/auth/login` & `/auth/refresh`, `authenticate` + `requireRole` + `assertOwner`, `writeAudit`, `npm run seed:admin`.
-  - Sites & Buildings: CRUD + archive (`DELETE /sites/:id`), paginated search/filter, building progress summary, `GET /buildings/:id/overview`, duplicate 409 & archived-site guards, `npm run seed:demo-sites` (KGMU Lucknow with B01–B20).
+  - Prisma + PostgreSQL models: `AppSetting`, `User`, `RefreshToken`, `AuditLog`, `Site`, `Building`, `PlanVersion`, `PlanItem` (with partial unique index on `is_current = true`).
+  - Auth & Users, Sites & Buildings, and copy-on-write versioned Planned Installation endpoints (`/buildings/:id/planned-installation*`), `seed:admin`, and `seed:demo-sites` (KGMU Lucknow B01–B20 with B01 v1 plan).
 - `mobile/`:
-  - Auth flow (`LoginScreen`, `AuthContext`, `expo-secure-store`, single-flight 401 refresh, `ProfileScreen`, Admin `UsersScreen`, `useRole`/`RoleGate`).
-  - Sites & Buildings flow (`SiteListScreen` with search, status chips, infinite scroll, pull-to-refresh; `SiteDetailScreen` with building list + admin edit/archive/add building; `BuildingOverviewScreen` skeleton).
+  - Auth flow, Sites & Buildings flow, `PlannedInstallationScreen` (dynamic field arrays, steppers, copy-from-building, changeNote revision modal), `PlanHistoryScreen`, and `BuildingOverviewScreen` with plan summary.
 
 ## How to run
 ```bash
@@ -48,7 +46,7 @@ cd backend
 docker compose up -d          # starts PostgreSQL 16 on localhost:5433
 npm run prisma:migrate        # applies migrations
 npm run seed:admin            # creates initial ADMIN from .env (idempotent)
-npm run seed:demo-sites       # creates KGMU Lucknow + 20 buildings B01–B20 (idempotent)
+npm run seed:demo-sites       # creates KGMU Lucknow + B01–B20 + B01 plan (idempotent)
 npm run dev                   # starts API on http://localhost:4000/api/v1
 
 # Mobile (from repo root)
@@ -85,10 +83,11 @@ npm test
    npm run seed:demo-sites
    npm run dev
    ```
-2. **Verify Sites & Buildings on device or emulator (`NEEDS_HUMAN`):**
-   - Sign in as ADMIN (`admin@solar.local` / `ChangeMe123!`) and open the **Sites** tab.
-   - Confirm **KGMU Lucknow** (`KGMU`) appears with **20** buildings, tap it to browse **B01–B20**, and tap a building to view the **Building Overview** skeleton.
-   - Confirm ADMIN sees **Add Site**, **Edit Site**, **Archive**, and **Add Building** controls, while a `VISITOR` or `VIEWER` does not.
+2. **Verify Planned Installation & History on device or emulator (`NEEDS_HUMAN`):**
+   - Sign in as ADMIN (`admin@solar.local` / `ChangeMe123!`), open **Sites -> KGMU Lucknow -> B01**, and confirm **Planned Installation (v1)** shows 250 Modules (`580 Wp`), 6 Inverters (`50 kW`), and 2 ACDB.
+   - Tap **View / Edit Plan**, modify a quantity, tap **Save New Version**, enter a reason for change, and confirm v2 is created with a diff summary.
+   - Open **Plan History**, confirm v2 (`CURRENT`) and v1 are both listed, and tap v1 to view it read-only.
+   - Open **B02**, tap **View / Edit Plan -> Copy Plan from Another Building**, select **B01**, and confirm it loads B01's items into the form.
 
 ## API endpoints implemented
 | Method | Path | Roles | Phase |
@@ -113,6 +112,11 @@ npm test
 | GET | `/api/v1/buildings/:id` | Authenticated | 3 |
 | PATCH | `/api/v1/buildings/:id` | `ADMIN` | 3 |
 | GET | `/api/v1/buildings/:id/overview` | Authenticated | 3 |
+| POST | `/api/v1/buildings/:id/planned-installation` | `ADMIN` | 4 |
+| GET | `/api/v1/buildings/:id/planned-installation` | Authenticated | 4 |
+| PATCH | `/api/v1/buildings/:id/planned-installation` | `ADMIN` | 4 |
+| GET | `/api/v1/buildings/:id/planned-installation/history` | Authenticated | 4 |
+| GET | `/api/v1/buildings/:id/planned-installation/versions/:version` | Authenticated | 4 |
 
 ## Decisions log
 | Date | Decision | Why |
@@ -120,6 +124,7 @@ npm test
 | 2026-11-27 | Map Docker Postgres host port to `5433` (`5433:5432`) | Port `5432` was already allocated on the dev machine; `5433` avoids conflicts. |
 | 2026-11-27 | Return `/api/v1/health` data `{ status, time, db }` inside standard `{ success, message, data }` envelope | Satisfies both PROJECT_CONTEXT section 6 envelope and Phase 1 health payload spec. |
 | 2026-11-27 | Use `argon2` (`argon2id`) directly without `bcryptjs` fallback | `argon2@0.45.2` installed and hashed cleanly on Windows Node 24. |
+| 2026-11-28 | Enforce single current `PlanVersion` via Serializable transaction + PostgreSQL partial unique index (`WHERE is_current = true`) | Prevents concurrent revisions from ever leaving two current versions for the same building. |
 
 ## Deviations from PROJECT_CONTEXT
 -
@@ -128,9 +133,10 @@ npm test
 -
 
 ## Next up
-- Phase 4: Planned installation
+- Phase 5: Visits & progress
 
 ## Changelog (newest first)
+- 2026-11-28: Phase 4 completed — added `PlanVersion` & `PlanItem` models with partial unique index, copy-on-write versioned `/buildings/:id/planned-installation*` endpoints, `B01` demo plan seed, and mobile `PlannedInstallationScreen`, `PlanHistoryScreen`, and `BuildingOverviewScreen` plan summary.
 - 2026-11-27: Phase 3 completed — added `Site` and `Building` models/migrations, `/sites` and `/buildings` endpoints with audit logs, `seed:demo-sites` (KGMU Lucknow + B01–B20), and mobile `SiteListScreen`, `SiteDetailScreen`, and `BuildingOverviewScreen`.
 - 2026-11-27: Phase 2 completed — added `User`, `RefreshToken`, `AuditLog` models, Argon2id auth + rotating refresh tokens, `/auth/*` & `/users/*` endpoints, `seed:admin`, and mobile `AuthContext`, single-flight 401 refresh interceptor, `LoginScreen`, `ProfileScreen`, `UsersScreen`, and `useRole`/`RoleGate`.
 - 2026-11-27: Phase 1 completed — set up `backend/` (Express, Prisma, PostgreSQL, `/api/v1/health`) and `mobile/` (Expo, React Navigation, TanStack Query, theme, reusable 48dp components, health status on Home tab).

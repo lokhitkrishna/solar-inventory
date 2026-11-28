@@ -26,6 +26,13 @@ enum BuildingStatus {
   ON_HOLD
 }
 
+enum EquipmentType {
+  MODULE
+  INVERTER
+  ACDB
+  OTHER
+}
+
 model AppSetting {
   key       String   @id
   value     String
@@ -47,6 +54,7 @@ model User {
   refreshTokens RefreshToken[]
   auditLogs     AuditLog[]
   createdSites  Site[]
+  planVersions  PlanVersion[]
 
   @@index([role])
   @@index([isActive])
@@ -122,10 +130,46 @@ model Building {
   createdAt    DateTime       @default(now()) @map("created_at")
   updatedAt    DateTime       @updatedAt @map("updated_at")
 
-  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  site         Site          @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  planVersions PlanVersion[]
 
   @@unique([siteId, buildingCode])
   @@index([siteId])
   @@index([status])
   @@map("buildings")
+}
+
+model PlanVersion {
+  id          String     @id @default(uuid()) @db.Uuid
+  buildingId  String     @map("building_id") @db.Uuid
+  version     Int
+  isCurrent   Boolean    @default(true) @map("is_current")
+  changeNote  String?    @map("change_note")
+  createdById String     @map("created_by_id") @db.Uuid
+  createdAt   DateTime   @default(now()) @map("created_at")
+
+  building  Building   @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  createdBy User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  items     PlanItem[]
+
+  @@unique([buildingId, version])
+  @@index([buildingId])
+  @@map("plan_versions")
+}
+
+model PlanItem {
+  id            String        @id @default(uuid()) @db.Uuid
+  planVersionId String        @map("plan_version_id") @db.Uuid
+  equipmentType EquipmentType @map("equipment_type")
+  make          String?
+  specification String?
+  capacity      Float?
+  capacityUnit  String?       @map("capacity_unit")
+  quantity      Int
+  sortOrder     Int           @default(0) @map("sort_order")
+
+  planVersion PlanVersion @relation(fields: [planVersionId], references: [id], onDelete: Cascade)
+
+  @@index([planVersionId])
+  @@map("plan_items")
 }

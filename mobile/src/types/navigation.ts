@@ -6,6 +6,13 @@ export type SitesStackParamList = {
   SiteList: undefined;
   SiteDetail: { siteId: string; title?: string };
   BuildingOverview: { buildingId: string; title?: string };
+  PlannedInstallation: {
+    buildingId: string;
+    siteId: string;
+    readOnlyVersion?: number;
+    title?: string;
+  };
+  PlanHistory: { buildingId: string; siteId: string; title?: string };
 };
 
 export type ProfileStackParamList = {

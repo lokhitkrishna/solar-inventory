@@ -5,6 +5,9 @@ import {
   BuildingOverview,
   BuildingRecord,
   BuildingStatus,
+  EquipmentType,
+  PlanHistoryEntry,
+  PlanVersionRecord,
   SiteRecord,
   SiteStatus,
 } from '../types/sites';
@@ -297,6 +300,62 @@ export async function updateBuildingRequest(
 export async function getBuildingOverviewRequest(id: string): Promise<BuildingOverview> {
   const response = await api.get<ApiSuccessEnvelope<BuildingOverview>>(
     `/buildings/${id}/overview`,
+  );
+  return response.data.data;
+}
+
+export interface PlanItemInputPayload {
+  equipmentType: EquipmentType;
+  make?: string | null;
+  specification?: string | null;
+  capacity?: number | null;
+  capacityUnit?: string | null;
+  quantity: number;
+  sortOrder?: number;
+}
+
+export async function getCurrentPlanRequest(buildingId: string): Promise<PlanVersionRecord> {
+  const response = await api.get<ApiSuccessEnvelope<PlanVersionRecord>>(
+    `/buildings/${buildingId}/planned-installation`,
+  );
+  return response.data.data;
+}
+
+export async function createPlanRequest(
+  buildingId: string,
+  payload: { changeNote?: string; items: PlanItemInputPayload[] },
+): Promise<PlanVersionRecord> {
+  const response = await api.post<ApiSuccessEnvelope<PlanVersionRecord>>(
+    `/buildings/${buildingId}/planned-installation`,
+    payload,
+  );
+  return response.data.data;
+}
+
+export async function revisePlanRequest(
+  buildingId: string,
+  payload: { changeNote: string; items: PlanItemInputPayload[] },
+): Promise<PlanVersionRecord> {
+  const response = await api.patch<ApiSuccessEnvelope<PlanVersionRecord>>(
+    `/buildings/${buildingId}/planned-installation`,
+    payload,
+  );
+  return response.data.data;
+}
+
+export async function getPlanHistoryRequest(buildingId: string): Promise<PlanHistoryEntry[]> {
+  const response = await api.get<ApiSuccessEnvelope<PlanHistoryEntry[]>>(
+    `/buildings/${buildingId}/planned-installation/history`,
+  );
+  return response.data.data;
+}
+
+export async function getPlanVersionRequest(
+  buildingId: string,
+  version: number,
+): Promise<PlanVersionRecord> {
+  const response = await api.get<ApiSuccessEnvelope<PlanVersionRecord>>(
+    `/buildings/${buildingId}/planned-installation/versions/${version}`,
   );
   return response.data.data;
 }

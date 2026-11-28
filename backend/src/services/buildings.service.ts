@@ -2,6 +2,7 @@ import { Building, BuildingStatus, Prisma, Site } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { AppError } from '../utils/errors';
 import { writeAudit } from './audit.service';
+import { getPlanSummaryForOverview, OverviewPlanSummary } from './plans.service';
 
 export interface BuildingListItem extends Building {
   lastVisitDate: string | null;
@@ -10,7 +11,7 @@ export interface BuildingListItem extends Building {
 export interface BuildingOverview {
   building: Building;
   site: Site;
-  plan: null;
+  plan: OverviewPlanSummary | null;
   latestVisit: null;
   visitCount: number;
 }
@@ -186,10 +187,11 @@ export async function getBuildingOverview(id: string): Promise<BuildingOverview>
   }
 
   const { site, ...building } = row;
+  const plan = await getPlanSummaryForOverview(id);
   return {
     building,
     site,
-    plan: null,
+    plan,
     latestVisit: null,
     visitCount: 0,
   };

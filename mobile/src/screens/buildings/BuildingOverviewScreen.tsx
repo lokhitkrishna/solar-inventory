@@ -18,7 +18,7 @@ import { SitesStackParamList } from '../../types/navigation';
 
 type Props = NativeStackScreenProps<SitesStackParamList, 'BuildingOverview'>;
 
-export function BuildingOverviewScreen({ route }: Props) {
+export function BuildingOverviewScreen({ route, navigation }: Props) {
   const { buildingId } = route.params;
   const queryClient = useQueryClient();
 
@@ -64,7 +64,7 @@ export function BuildingOverviewScreen({ route }: Props) {
     );
   }
 
-  const { building, site } = overviewQuery.data;
+  const { building, site, plan } = overviewQuery.data;
 
   const toggleEdit = () => {
     setEditName(building.buildingName);
@@ -121,8 +121,47 @@ export function BuildingOverviewScreen({ route }: Props) {
       ) : null}
 
       <Card>
-        <Text style={styles.sectionTitle}>Planned Installation</Text>
-        <Text style={styles.placeholderText}>Not entered yet</Text>
+        <Text style={styles.sectionTitle}>
+          Planned Installation {plan ? `(v${plan.version})` : ''}
+        </Text>
+        {plan ? (
+          <View style={styles.planSummary}>
+            {plan.items.map((item) => (
+              <Text key={item.id} style={styles.planLine}>
+                • {item.equipmentType}: {item.quantity}
+                {item.capacity !== null ? ` × ${item.capacity} ${item.capacityUnit ?? ''}` : ''}
+                {item.make ? ` (${item.make})` : ''}
+              </Text>
+            ))}
+          </View>
+        ) : (
+          <Text style={styles.placeholderText}>Not entered yet</Text>
+        )}
+
+        <View style={styles.planActions}>
+          <Button
+            title="View / Edit Plan"
+            variant="secondary"
+            style={styles.flexButton}
+            onPress={() =>
+              navigation.navigate('PlannedInstallation', {
+                buildingId,
+                siteId: site.id,
+              })
+            }
+          />
+          <Button
+            title="Plan History"
+            variant="secondary"
+            style={styles.flexButton}
+            onPress={() =>
+              navigation.navigate('PlanHistory', {
+                buildingId,
+                siteId: site.id,
+              })
+            }
+          />
+        </View>
       </Card>
 
       <Card>
@@ -190,5 +229,21 @@ const styles = StyleSheet.create({
   placeholderText: {
     fontSize: typography.body,
     color: colors.textSecondary,
+  },
+  planSummary: {
+    marginBottom: spacing.sm,
+  },
+  planLine: {
+    fontSize: typography.body,
+    color: colors.textPrimary,
+    marginTop: 4,
+  },
+  planActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  flexButton: {
+    flex: 1,
   },
 });

@@ -1,5 +1,6 @@
 export type SiteStatus = 'ACTIVE' | 'COMPLETED' | 'INACTIVE';
 export type BuildingStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED' | 'ON_HOLD';
+export type EquipmentType = 'MODULE' | 'INVERTER' | 'ACDB' | 'OTHER';
 
 export interface ProgressSummary {
   NOT_STARTED: number;
@@ -39,10 +40,62 @@ export interface BuildingRecord {
   lastVisitDate: string | null;
 }
 
+export interface PlanItemRecord {
+  id: string;
+  planVersionId: string;
+  equipmentType: EquipmentType;
+  make: string | null;
+  specification: string | null;
+  capacity: number | null;
+  capacityUnit: string | null;
+  quantity: number;
+  sortOrder: number;
+}
+
+export interface PlanDiffSummary {
+  added: number;
+  removed: number;
+  changed: number;
+  previousVersion: number;
+  newVersion: number;
+}
+
+export interface PlanVersionRecord {
+  id: string;
+  buildingId: string;
+  version: number;
+  isCurrent: boolean;
+  changeNote: string | null;
+  createdBy: { id: string; name: string };
+  createdAt: string;
+  items: PlanItemRecord[];
+  grouped: Record<EquipmentType, PlanItemRecord[]>;
+  diffSummary?: PlanDiffSummary;
+}
+
+export interface PlanHistoryEntry {
+  id: string;
+  buildingId: string;
+  version: number;
+  isCurrent: boolean;
+  changeNote: string | null;
+  createdBy: { id: string; name: string };
+  createdAt: string;
+  itemRowCount: number;
+  quantityByType: Record<EquipmentType, number>;
+}
+
+export interface OverviewPlanSummary {
+  version: number;
+  createdAt: string;
+  totalsByType: Record<EquipmentType, { rowCount: number; totalQuantity: number }>;
+  items: PlanItemRecord[];
+}
+
 export interface BuildingOverview {
   building: Omit<BuildingRecord, 'lastVisitDate'>;
   site: Omit<SiteRecord, 'buildingCount' | 'progressSummary'>;
-  plan: null;
+  plan: OverviewPlanSummary | null;
   latestVisit: null;
   visitCount: number;
 }

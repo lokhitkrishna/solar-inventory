@@ -5,6 +5,8 @@ import { LoadingView, Screen } from '../components';
 import { useAuth } from '../context/AuthContext';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { BuildingOverviewScreen } from '../screens/buildings/BuildingOverviewScreen';
+import { PlanHistoryScreen } from '../screens/buildings/PlanHistoryScreen';
+import { PlannedInstallationScreen } from '../screens/buildings/PlannedInstallationScreen';
 import { SiteDetailScreen } from '../screens/buildings/SiteDetailScreen';
 import { HomeScreen } from '../screens/dashboard/HomeScreen';
 import { ProfileScreen } from '../screens/profile/ProfileScreen';
@@ -46,6 +48,16 @@ function SitesNavigator() {
         name="BuildingOverview"
         component={BuildingOverviewScreen}
         options={({ route }) => ({ title: route.params.title ?? 'Building Overview' })}
+      />
+      <SitesStack.Screen
+        name="PlannedInstallation"
+        component={PlannedInstallationScreen}
+        options={({ route }) => ({ title: route.params.title ?? 'Planned Installation' })}
+      />
+      <SitesStack.Screen
+        name="PlanHistory"
+        component={PlanHistoryScreen}
+        options={({ route }) => ({ title: route.params.title ?? 'Plan History' })}
       />
     </SitesStack.Navigator>
   );
