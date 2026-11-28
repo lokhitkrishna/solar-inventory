@@ -2,6 +2,38 @@ import { BuildingStatus, EquipmentType } from './sites';
 
 export type VisitStatus = 'DRAFT' | 'SUBMITTED';
 
+export type PhotoCategory =
+  | 'SOLAR_MODULES'
+  | 'INVERTER'
+  | 'ACDB'
+  | 'INSTALLATION_AREA'
+  | 'OTHER';
+
+export interface PhotoRecord {
+  id: string;
+  visitId: string;
+  buildingId: string;
+  storageKey: string;
+  category: PhotoCategory;
+  latitude: number | null;
+  longitude: number | null;
+  accuracyMeters: number | null;
+  capturedAt: string;
+  fileSize: number;
+  mimeType: string;
+  width: number | null;
+  height: number | null;
+  downloadUrl: string;
+  createdAt: string;
+}
+
+export interface UploadUrlResponse {
+  storageKey: string;
+  uploadUrl: string;
+  method: 'PUT';
+  expiresInSeconds: number;
+}
+
 export interface EquipmentObservationRecord {
   id: string;
   visitId: string;

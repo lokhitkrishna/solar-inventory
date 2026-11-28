@@ -1,6 +1,11 @@
 import { Role } from '@prisma/client';
 import { Router } from 'express';
 import {
+  handleConfirmPhoto,
+  handleListVisitPhotos,
+  handleRequestUploadUrl,
+} from '../controllers/photos.controller';
+import {
   handleAddExtraObservation,
   handleCreateVisit,
   handleGetVisitById,
@@ -29,3 +34,15 @@ visitsRouter.post(
   handleAddExtraObservation,
 );
 visitsRouter.get('/:id/equipment', handleListVisitObservations);
+
+visitsRouter.post(
+  '/:id/photos/upload-url',
+  requireRole(Role.ADMIN, Role.VISITOR),
+  handleRequestUploadUrl,
+);
+visitsRouter.post(
+  '/:id/photos/confirm',
+  requireRole(Role.ADMIN, Role.VISITOR),
+  handleConfirmPhoto,
+);
+visitsRouter.get('/:id/photos', handleListVisitPhotos);

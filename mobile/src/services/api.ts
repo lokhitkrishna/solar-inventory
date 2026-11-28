@@ -13,6 +13,9 @@ import {
 } from '../types/sites';
 import {
   EquipmentObservationRecord,
+  PhotoCategory,
+  PhotoRecord,
+  UploadUrlResponse,
   VisitComparisonDetail,
   VisitListItem,
   VisitRecord,
@@ -463,4 +466,47 @@ export async function updateObservationRequest(
 
 export async function deleteObservationRequest(observationId: string): Promise<void> {
   await api.delete(`/equipment/${observationId}`);
+}
+
+export async function requestPhotoUploadUrlRequest(
+  visitId: string,
+  payload: { mimeType: 'image/jpeg' | 'image/png' | 'image/webp'; fileSize: number; category: PhotoCategory },
+): Promise<UploadUrlResponse> {
+  const response = await api.post<ApiSuccessEnvelope<UploadUrlResponse>>(
+    `/visits/${visitId}/photos/upload-url`,
+    payload,
+  );
+  return response.data.data;
+}
+
+export async function confirmPhotoRequest(
+  visitId: string,
+  payload: {
+    storageKey: string;
+    category: PhotoCategory;
+    latitude?: number | null;
+    longitude?: number | null;
+    accuracyMeters?: number | null;
+    capturedAt: string;
+    fileSize: number;
+    mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+    width?: number | null;
+    height?: number | null;
+    clientPhotoId?: string;
+  },
+): Promise<PhotoRecord> {
+  const response = await api.post<ApiSuccessEnvelope<PhotoRecord>>(
+    `/visits/${visitId}/photos/confirm`,
+    payload,
+  );
+  return response.data.data;
+}
+
+export async function listVisitPhotosRequest(visitId: string): Promise<PhotoRecord[]> {
+  const response = await api.get<ApiSuccessEnvelope<PhotoRecord[]>>(`/visits/${visitId}/photos`);
+  return response.data.data;
+}
+
+export async function deletePhotoRequest(photoId: string): Promise<void> {
+  await api.delete(`/photos/${photoId}`);
 }

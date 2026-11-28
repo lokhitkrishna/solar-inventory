@@ -15,12 +15,14 @@ export type SitesStackParamList = {
   PlanHistory: { buildingId: string; siteId: string; title?: string };
   ActualProgress: { visitId: string; title?: string };
   VisitSummary: { visitId: string; title?: string };
+  VisitPhotos: { visitId: string; isEditable: boolean; title?: string };
 };
 
 export type VisitsStackParamList = {
   VisitsList: undefined;
   ActualProgress: { visitId: string; title?: string };
   VisitSummary: { visitId: string; title?: string };
+  VisitPhotos: { visitId: string; isEditable: boolean; title?: string };
 };
 
 export type ProfileStackParamList = {

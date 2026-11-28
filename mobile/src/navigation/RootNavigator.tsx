@@ -9,6 +9,7 @@ import { PlanHistoryScreen } from '../screens/buildings/PlanHistoryScreen';
 import { PlannedInstallationScreen } from '../screens/buildings/PlannedInstallationScreen';
 import { SiteDetailScreen } from '../screens/buildings/SiteDetailScreen';
 import { HomeScreen } from '../screens/dashboard/HomeScreen';
+import { VisitPhotosScreen } from '../screens/photos/VisitPhotosScreen';
 import { ProfileScreen } from '../screens/profile/ProfileScreen';
 import { UsersScreen } from '../screens/profile/UsersScreen';
 import { SiteListScreen } from '../screens/sites/SiteListScreen';
@@ -73,6 +74,11 @@ function SitesNavigator() {
         component={VisitSummaryScreen}
         options={({ route }) => ({ title: route.params.title ?? 'Visit Summary' })}
       />
+      <SitesStack.Screen
+        name="VisitPhotos"
+        component={VisitPhotosScreen}
+        options={({ route }) => ({ title: route.params.title ?? 'Visit Photos' })}
+      />
     </SitesStack.Navigator>
   );
 }
@@ -99,6 +105,11 @@ function VisitsNavigator() {
         name="VisitSummary"
         component={VisitSummaryScreen}
         options={({ route }) => ({ title: route.params.title ?? 'Visit Summary' })}
+      />
+      <VisitsStack.Screen
+        name="VisitPhotos"
+        component={VisitPhotosScreen}
+        options={({ route }) => ({ title: route.params.title ?? 'Visit Photos' })}
       />
     </VisitsStack.Navigator>
   );

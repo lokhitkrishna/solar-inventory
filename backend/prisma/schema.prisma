@@ -38,6 +38,14 @@ enum VisitStatus {
   SUBMITTED
 }
 
+enum PhotoCategory {
+  SOLAR_MODULES
+  INVERTER
+  ACDB
+  INSTALLATION_AREA
+  OTHER
+}
+
 model AppSetting {
   key       String   @id
   value     String
@@ -61,6 +69,7 @@ model User {
   createdSites  Site[]
   planVersions  PlanVersion[]
   visits        Visit[]
+  photos        Photo[]
 
   @@index([role])
   @@index([isActive])
@@ -139,6 +148,7 @@ model Building {
   site         Site          @relation(fields: [siteId], references: [id], onDelete: Cascade)
   planVersions PlanVersion[]
   visits       Visit[]
+  photos       Photo[]
 
   @@unique([siteId, buildingCode])
   @@index([siteId])
@@ -206,6 +216,7 @@ model Visit {
   visitor      User                   @relation(fields: [visitorId], references: [id], onDelete: Restrict)
   planVersion  PlanVersion            @relation(fields: [planVersionId], references: [id], onDelete: Restrict)
   observations EquipmentObservation[]
+  photos       Photo[]
 
   @@unique([buildingId, visitNumber])
   @@index([buildingId])
@@ -235,4 +246,32 @@ model EquipmentObservation {
 
   @@index([visitId])
   @@map("equipment_observations")
+}
+
+model Photo {
+  id             String        @id @default(uuid()) @db.Uuid
+  visitId        String        @map("visit_id") @db.Uuid
+  buildingId     String        @map("building_id") @db.Uuid
+  storageKey     String        @unique @map("storage_key")
+  category       PhotoCategory
+  latitude       Float?
+  longitude      Float?
+  accuracyMeters Float?        @map("accuracy_meters")
+  capturedAt     DateTime      @map("captured_at")
+  uploadedById   String        @map("uploaded_by_id") @db.Uuid
+  fileSize       Int           @map("file_size")
+  mimeType       String        @map("mime_type")
+  width          Int?
+  height         Int?
+  clientPhotoId  String?       @unique @map("client_photo_id")
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  visit      Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  building   Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  uploadedBy User     @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  @@index([visitId])
+  @@index([buildingId])
+  @@index([capturedAt])
+  @@map("photos")
 }

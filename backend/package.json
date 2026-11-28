@@ -17,6 +17,8 @@
     "seed:demo-sites": "tsx prisma/seedDemoSites.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/s3-request-presigner": "^3.1179.0",
     "@prisma/client": "^6.6.0",
     "argon2": "^0.45.2",
     "cors": "^2.8.5",

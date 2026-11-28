@@ -349,6 +349,21 @@ export function ActualProgressScreen({ route, navigation }: Props) {
         />
       </Card>
 
+      <Card>
+        <Text style={styles.sectionTitle}>Site Photos</Text>
+        <Button
+          title="Capture / View Photos"
+          variant="secondary"
+          onPress={() =>
+            navigation.navigate('VisitPhotos', {
+              visitId,
+              isEditable,
+            })
+          }
+          testID="visit-photos-button"
+        />
+      </Card>
+
       {isEditable ? (
         <Button
           title="Save & Review Summary"

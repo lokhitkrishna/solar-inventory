@@ -5,6 +5,7 @@ import {
   handleGetBuildingOverview,
   handleUpdateBuilding,
 } from '../controllers/buildings.controller';
+import { handleListBuildingPhotos } from '../controllers/photos.controller';
 import {
   handleCreatePlan,
   handleGetCurrentPlan,
@@ -29,3 +30,4 @@ buildingsRouter.patch('/:id/planned-installation', requireRole(Role.ADMIN), hand
 buildingsRouter.get('/:id/planned-installation/history', handleGetPlanHistory);
 buildingsRouter.get('/:id/planned-installation/versions/:version', handleGetPlanVersion);
 buildingsRouter.get('/:id/visits', handleListBuildingVisits);
+buildingsRouter.get('/:id/photos', handleListBuildingPhotos);
