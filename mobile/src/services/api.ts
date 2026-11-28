@@ -510,3 +510,55 @@ export async function listVisitPhotosRequest(visitId: string): Promise<PhotoReco
 export async function deletePhotoRequest(photoId: string): Promise<void> {
   await api.delete(`/photos/${photoId}`);
 }
+
+export interface DashboardSummary {
+  siteCount: number;
+  buildingCount: number;
+  buildingStatusCounts: Record<BuildingStatus, number>;
+  visitCount: number;
+  submittedVisitCount: number;
+  draftVisitCount: number;
+  photoCount: number;
+}
+
+export async function fetchDashboardSummary(): Promise<DashboardSummary> {
+  const response = await api.get<ApiSuccessEnvelope<DashboardSummary>>('/dashboard/summary');
+  return response.data.data;
+}
+
+export async function fetchDashboardRecentVisits(limit = 5): Promise<
+  Array<{
+    id: string;
+    visitNumber: number;
+    visitDate: string;
+    status: VisitStatus;
+    overallCompletionPercentage: number;
+    visitor: { id: string; name: string };
+    building: {
+      id: string;
+      buildingCode: string;
+      buildingName: string;
+      site: { id: string; siteCode: string; institutionName: string };
+    };
+  }>
+> {
+  const response = await api.get<
+    ApiSuccessEnvelope<
+      Array<{
+        id: string;
+        visitNumber: number;
+        visitDate: string;
+        status: VisitStatus;
+        overallCompletionPercentage: number;
+        visitor: { id: string; name: string };
+        building: {
+          id: string;
+          buildingCode: string;
+          buildingName: string;
+          site: { id: string; siteCode: string; institutionName: string };
+        };
+      }>
+    >
+  >('/dashboard/recent-visits', { params: { limit } });
+  return response.data.data;
+}

@@ -28,6 +28,15 @@ export function ProfileScreen({ navigation }: Props) {
         </View>
       </Card>
 
+      <Card>
+        <Text style={styles.sectionTitle}>Reports</Text>
+        <Button
+          title="Reports & Exports"
+          onPress={() => navigation.navigate('Reports')}
+          variant="secondary"
+        />
+      </Card>
+
       <RoleGate roles={['ADMIN']}>
         <Card>
           <Text style={styles.sectionTitle}>Administration</Text>

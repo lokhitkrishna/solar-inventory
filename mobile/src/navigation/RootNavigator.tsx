@@ -12,6 +12,7 @@ import { HomeScreen } from '../screens/dashboard/HomeScreen';
 import { VisitPhotosScreen } from '../screens/photos/VisitPhotosScreen';
 import { ProfileScreen } from '../screens/profile/ProfileScreen';
 import { UsersScreen } from '../screens/profile/UsersScreen';
+import { ReportsScreen } from '../screens/reports/ReportsScreen';
 import { SiteListScreen } from '../screens/sites/SiteListScreen';
 import { ActualProgressScreen } from '../screens/visits/ActualProgressScreen';
 import { VisitSummaryScreen } from '../screens/visits/VisitSummaryScreen';
@@ -132,6 +133,11 @@ function ProfileNavigator() {
         name="Users"
         component={UsersScreen}
         options={{ title: 'Manage Users' }}
+      />
+      <ProfileStack.Screen
+        name="Reports"
+        component={ReportsScreen}
+        options={{ title: 'Reports' }}
       />
     </ProfileStack.Navigator>
   );

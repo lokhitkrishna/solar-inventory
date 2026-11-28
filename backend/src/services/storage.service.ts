@@ -1,6 +1,8 @@
 import crypto from 'crypto';
+import { createReadStream } from 'fs';
 import fs from 'fs/promises';
 import path from 'path';
+import { Readable } from 'stream';
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -176,4 +178,20 @@ export async function deleteStoredObject(storageKey: string): Promise<void> {
   } catch {
     // Ignore missing local file on cleanup
   }
+}
+
+export async function getStoredObjectStream(storageKey: string): Promise<Readable> {
+  if (env.STORAGE_DRIVER === 's3') {
+    const res = await getS3Client().send(
+      new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: storageKey }),
+    );
+    if (!res.Body) {
+      throw new AppError(404, 'FILE_NOT_FOUND', 'Photo object body is empty');
+    }
+    return res.Body as Readable;
+  }
+
+  const filePath = resolveSafeLocalPath(storageKey);
+  await fs.access(filePath);
+  return createReadStream(filePath);
 }

@@ -28,6 +28,7 @@ export type VisitsStackParamList = {
 export type ProfileStackParamList = {
   ProfileHome: undefined;
   Users: undefined;
+  Reports: undefined;
 };
 
 export type RootTabParamList = {
