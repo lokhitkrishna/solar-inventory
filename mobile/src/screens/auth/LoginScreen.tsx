@@ -6,6 +6,7 @@ import axios from 'axios';
 import { z } from 'zod';
 import { Button, Card, Input, Screen } from '../../components';
 import { useAuth } from '../../context/AuthContext';
+import { GoogleSignInCancelled, isGoogleSignInAvailable } from '../../services/googleSignIn';
 import { colors, layout, spacing, typography } from '../../theme';
 
 const loginFormSchema = z.object({
@@ -20,7 +21,9 @@ const loginFormSchema = z.object({
 type LoginFormValues = z.infer<typeof loginFormSchema>;
 
 export function LoginScreen() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const googleAvailable = isGoogleSignInAvailable();
   const [serverError, setServerError] = useState<string | null>(null);
   const [forgotNotice, setForgotNotice] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -50,6 +53,26 @@ export function LoginScreen() {
       } else {
         setServerError('Unable to sign in. Please try again.');
       }
+    }
+  };
+
+  const onGooglePress = async () => {
+    setServerError(null);
+    setGoogleLoading(true);
+    try {
+      await loginWithGoogle();
+    } catch (err) {
+      if (err instanceof GoogleSignInCancelled) return;
+      if (axios.isAxiosError(err)) {
+        const msg =
+          (err.response?.data as { error?: { message?: string } } | undefined)?.error
+            ?.message ?? 'Unable to sign in. Please check your connection.';
+        setServerError(msg);
+      } else {
+        setServerError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      }
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -126,6 +149,20 @@ export function LoginScreen() {
           testID="login-submit-button"
         />
 
+        {googleAvailable ? (
+          <>
+            <Text style={styles.orText}>or</Text>
+            <Button
+              title="Sign in with Google"
+              variant="secondary"
+              onPress={() => void onGooglePress()}
+              loading={googleLoading}
+              disabled={isSubmitting}
+              testID="login-google-button"
+            />
+          </>
+        ) : null}
+
         <Pressable
           accessibilityRole="button"
           onPress={() => setForgotNotice((prev) => !prev)}
@@ -189,6 +226,12 @@ const styles = StyleSheet.create({
     color: colors.error,
     fontSize: typography.caption,
     fontWeight: '600',
+  },
+  orText: {
+    textAlign: 'center',
+    color: colors.textSecondary,
+    fontSize: typography.caption,
+    marginVertical: spacing.sm,
   },
   forgotButton: {
     minHeight: layout.minTapTarget,

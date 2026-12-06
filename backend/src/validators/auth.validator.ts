@@ -10,6 +10,11 @@ export const loginSchema = z.object({
   deviceId: z.string().trim().max(128).optional(),
 });
 
+export const googleLoginSchema = z.object({
+  idToken: z.string().min(1, 'Google ID token is required').max(4096),
+  deviceId: z.string().trim().max(128).optional(),
+});
+
 export const refreshSchema = z.object({
   refreshToken: z.string().min(1, 'Refresh token is required'),
   deviceId: z.string().trim().max(128).optional(),

@@ -51,7 +51,7 @@ describe('Sites & Buildings API', () => {
           name: 'Sites Visitor',
           email: `visitor${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VISITOR,
+          role: Role.USER,
         },
       }),
       prisma.user.create({
@@ -59,14 +59,14 @@ describe('Sites & Buildings API', () => {
           name: 'Sites Viewer',
           email: `viewer${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VIEWER,
+          role: Role.USER,
         },
       }),
     ]);
 
     adminToken = signAccessToken({ sub: admin.id, role: Role.ADMIN });
-    visitorToken = signAccessToken({ sub: visitor.id, role: Role.VISITOR });
-    viewerToken = signAccessToken({ sub: viewer.id, role: Role.VIEWER });
+    visitorToken = signAccessToken({ sub: visitor.id, role: Role.USER });
+    viewerToken = signAccessToken({ sub: viewer.id, role: Role.USER });
   });
 
   afterAll(async () => {
@@ -147,7 +147,7 @@ describe('Sites & Buildings API', () => {
     expect(patchRes.body.data.buildingName).toBe('Main Academic Block A');
   });
 
-  it('forbids VISITOR and VIEWER from writes (403) while allowing reads (200)', async () => {
+  it('forbids USER from writes (403) while allowing reads (200)', async () => {
     const [vWrite, vwWrite, vRead, vwRead, overviewRes] = await Promise.all([
       request(app)
         .post('/api/v1/sites')

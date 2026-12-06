@@ -52,7 +52,7 @@ describe('Dashboard & Reports API', () => {
           name: 'Report Visitor',
           email: `visitor${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VISITOR,
+          role: Role.USER,
         },
       }),
       prisma.user.create({
@@ -60,14 +60,14 @@ describe('Dashboard & Reports API', () => {
           name: 'Report Viewer',
           email: `viewer${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VIEWER,
+          role: Role.USER,
         },
       }),
     ]);
 
     viewerId = viewer.id;
-    const visitorToken = signAccessToken({ sub: visitor.id, role: Role.VISITOR });
-    viewerToken = signAccessToken({ sub: viewer.id, role: Role.VIEWER });
+    const visitorToken = signAccessToken({ sub: visitor.id, role: Role.USER });
+    viewerToken = signAccessToken({ sub: viewer.id, role: Role.USER });
 
     const site = await prisma.site.create({
       data: {

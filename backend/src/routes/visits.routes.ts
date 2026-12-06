@@ -21,28 +21,28 @@ export const visitsRouter = Router();
 
 visitsRouter.use(authenticate);
 
-visitsRouter.post('/', requireRole(Role.ADMIN, Role.VISITOR), handleCreateVisit);
+visitsRouter.post('/', requireRole(Role.ADMIN, Role.USER), handleCreateVisit);
 visitsRouter.get('/', handleListVisits);
 visitsRouter.get('/:id', handleGetVisitById);
-visitsRouter.patch('/:id', requireRole(Role.ADMIN, Role.VISITOR), handleUpdateVisit);
-visitsRouter.post('/:id/submit', requireRole(Role.ADMIN, Role.VISITOR), handleSubmitVisit);
+visitsRouter.patch('/:id', requireRole(Role.ADMIN, Role.USER), handleUpdateVisit);
+visitsRouter.post('/:id/submit', requireRole(Role.ADMIN, Role.USER), handleSubmitVisit);
 visitsRouter.get('/:id/comparison', handleGetVisitComparison);
 
 visitsRouter.post(
   '/:id/equipment',
-  requireRole(Role.ADMIN, Role.VISITOR),
+  requireRole(Role.ADMIN, Role.USER),
   handleAddExtraObservation,
 );
 visitsRouter.get('/:id/equipment', handleListVisitObservations);
 
 visitsRouter.post(
   '/:id/photos/upload-url',
-  requireRole(Role.ADMIN, Role.VISITOR),
+  requireRole(Role.ADMIN, Role.USER),
   handleRequestUploadUrl,
 );
 visitsRouter.post(
   '/:id/photos/confirm',
-  requireRole(Role.ADMIN, Role.VISITOR),
+  requireRole(Role.ADMIN, Role.USER),
   handleConfirmPhoto,
 );
 visitsRouter.get('/:id/photos', handleListVisitPhotos);

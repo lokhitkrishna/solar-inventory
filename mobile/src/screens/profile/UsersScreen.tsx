@@ -19,7 +19,7 @@ import {
 import { colors, layout, spacing, typography } from '../../theme';
 import { Role } from '../../types/auth';
 
-const ROLES: Role[] = ['VISITOR', 'VIEWER', 'ADMIN'];
+const ROLES: Role[] = ['USER', 'ADMIN'];
 
 export function UsersScreen() {
   const queryClient = useQueryClient();
@@ -27,7 +27,7 @@ export function UsersScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<Role>('VISITOR');
+  const [role, setRole] = useState<Role>('USER');
   const [formError, setFormError] = useState<string | null>(null);
 
   const usersQuery = useQuery({
@@ -41,7 +41,7 @@ export function UsersScreen() {
       setName('');
       setEmail('');
       setPassword('');
-      setRole('VISITOR');
+      setRole('USER');
       setFormError(null);
       setShowForm(false);
       await queryClient.invalidateQueries({ queryKey: ['users'] });

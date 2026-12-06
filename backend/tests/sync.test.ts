@@ -52,12 +52,12 @@ describe('Offline Sync API', () => {
           name: 'Sync Visitor',
           email: `visitor${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VISITOR,
+          role: Role.USER,
         },
       }),
     ]);
 
-    visitorToken = signAccessToken({ sub: visitor.id, role: Role.VISITOR });
+    visitorToken = signAccessToken({ sub: visitor.id, role: Role.USER });
 
     const site = await prisma.site.create({
       data: {

@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api/v1';
+const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() ?? '';
 
 interface SiteItem {
   id: string;
@@ -71,6 +73,30 @@ export function App() {
       setError(err instanceof Error ? err.message : 'Login failed');
     }
   };
+
+  const handleGoogleCredential = async (idToken: string) => {
+    setError(null);
+    try {
+      const res = await fetch(`${API_URL}/auth/google`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      });
+      const json = (await res.json()) as {
+        success: boolean;
+        data?: { accessToken: string };
+        error?: { message: string };
+      };
+      if (!res.ok || !json.success || !json.data) {
+        throw new Error(json.error?.message || 'Google sign-in failed');
+      }
+      setToken(json.data.accessToken);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google sign-in failed');
+    }
+  };
+
+  const handleGoogleError = useCallback((message: string) => setError(message), []);
 
   useEffect(() => {
     if (!token) return;
@@ -210,6 +236,16 @@ export function App() {
             >
               Sign In
             </button>
+            {GOOGLE_CLIENT_ID ? (
+              <div style={{ marginTop: 16 }}>
+                <div style={{ textAlign: 'center', color: '#5B6B7F', marginBottom: 8 }}>or</div>
+                <GoogleSignInButton
+                  clientId={GOOGLE_CLIENT_ID}
+                  onCredential={(idToken) => void handleGoogleCredential(idToken)}
+                  onError={handleGoogleError}
+                />
+              </div>
+            ) : null}
           </form>
         ) : (
           <div style={{ marginTop: 24, display: 'grid', gap: 16 }}>

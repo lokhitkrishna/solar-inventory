@@ -1,12 +1,22 @@
 import { NextFunction, Request, Response } from 'express';
-import { loginUser, logoutSession, refreshSession } from '../services/auth.service';
+import { loginUser, loginWithGoogle, logoutSession, refreshSession } from '../services/auth.service';
 import { sendSuccess } from '../utils/response';
-import { loginSchema, logoutSchema, refreshSchema } from '../validators/auth.validator';
+import { googleLoginSchema, loginSchema, logoutSchema, refreshSchema } from '../validators/auth.validator';
 
 export async function login(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const body = loginSchema.parse(req.body);
     const result = await loginUser(body.email, body.password, body.deviceId);
+    sendSuccess(res, 'Login successful', result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function googleLogin(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const body = googleLoginSchema.parse(req.body);
+    const result = await loginWithGoogle(body.idToken, body.deviceId);
     sendSuccess(res, 'Login successful', result);
   } catch (err) {
     next(err);

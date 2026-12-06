@@ -8,8 +8,7 @@ export function useRole() {
   return {
     role,
     isAdmin: role === 'ADMIN',
-    isVisitor: role === 'VISITOR',
-    isViewer: role === 'VIEWER',
+    isUser: role === 'USER',
     hasRole: (allowedRoles: Role[]) => (role ? allowedRoles.includes(role) : false),
   };
 }

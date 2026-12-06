@@ -9,7 +9,7 @@ let mockUserId = 'visitor-1';
 
 jest.mock('../context/AuthContext', () => ({
   useAuth: () => ({
-    user: { id: mockUserId, name: 'Visitor 1', email: 'v1@solar.local', role: 'VISITOR' },
+    user: { id: mockUserId, name: 'Visitor 1', email: 'v1@solar.local', role: 'USER' },
     status: 'authenticated',
     login: jest.fn(),
     logout: jest.fn(),

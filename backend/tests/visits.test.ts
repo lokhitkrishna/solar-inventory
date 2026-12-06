@@ -50,7 +50,7 @@ describe('Visits & Equipment Observations API', () => {
           name: 'Visitor One',
           email: `visitor1${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VISITOR,
+          role: Role.USER,
         },
       }),
       prisma.user.create({
@@ -58,7 +58,7 @@ describe('Visits & Equipment Observations API', () => {
           name: 'Visitor Two',
           email: `visitor2${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VISITOR,
+          role: Role.USER,
         },
       }),
       prisma.user.create({
@@ -66,15 +66,15 @@ describe('Visits & Equipment Observations API', () => {
           name: 'Visit Viewer',
           email: `viewer${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VIEWER,
+          role: Role.USER,
         },
       }),
     ]);
 
     adminToken = signAccessToken({ sub: admin.id, role: Role.ADMIN });
-    visitor1Token = signAccessToken({ sub: visitor1.id, role: Role.VISITOR });
-    visitor2Token = signAccessToken({ sub: visitor2.id, role: Role.VISITOR });
-    viewerToken = signAccessToken({ sub: viewer.id, role: Role.VIEWER });
+    visitor1Token = signAccessToken({ sub: visitor1.id, role: Role.USER });
+    visitor2Token = signAccessToken({ sub: visitor2.id, role: Role.USER });
+    viewerToken = signAccessToken({ sub: viewer.id, role: Role.USER });
 
     const site = await prisma.site.create({
       data: {
@@ -126,13 +126,7 @@ describe('Visits & Equipment Observations API', () => {
     await prisma.$disconnect();
   });
 
-  it('creates a DRAFT visit idempotently by clientVisitId and forbids VIEWER', async () => {
-    const viewerRes = await request(app)
-      .post('/api/v1/visits')
-      .set('Authorization', `Bearer ${viewerToken}`)
-      .send({ buildingId });
-    expect(viewerRes.status).toBe(403);
-
+  it('creates a DRAFT visit idempotently by clientVisitId', async () => {
     const clientVisitId = 'client-visit-uuid-001';
     const createRes = await request(app)
       .post('/api/v1/visits')
@@ -159,7 +153,7 @@ describe('Visits & Equipment Observations API', () => {
     expect(retryRes.body.data.visitNumber).toBe(1);
   });
 
-  it('enforces ownership: another VISITOR and ADMIN cannot edit someone else’s DRAFT visit', async () => {
+  it('enforces ownership: another USER and ADMIN cannot edit someone else’s DRAFT visit', async () => {
     const [otherVisitorRes, adminRes] = await Promise.all([
       request(app)
         .patch(`/api/v1/visits/${visitId}`)

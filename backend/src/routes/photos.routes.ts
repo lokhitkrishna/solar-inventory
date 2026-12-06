@@ -7,4 +7,4 @@ export const photosRouter = Router();
 
 photosRouter.use(authenticate);
 
-photosRouter.delete('/:id', requireRole(Role.ADMIN, Role.VISITOR), handleDeletePhoto);
+photosRouter.delete('/:id', requireRole(Role.ADMIN, Role.USER), handleDeletePhoto);

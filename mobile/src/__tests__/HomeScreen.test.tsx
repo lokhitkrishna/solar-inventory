@@ -10,7 +10,7 @@ jest.mock('@react-navigation/native', () => ({
 
 jest.mock('../context/AuthContext', () => ({
   useAuth: () => ({
-    user: { id: '1', name: 'Field Visitor', email: 'v@solar.local', role: 'VISITOR' },
+    user: { id: '1', name: 'Field Visitor', email: 'v@solar.local', role: 'USER' },
     status: 'authenticated',
     login: jest.fn(),
     logout: jest.fn(),

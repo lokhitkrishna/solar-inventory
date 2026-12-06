@@ -24,7 +24,14 @@
     },
     "plugins": [
       "expo-secure-store",
-      "expo-sqlite"
-    ]
+      "expo-sqlite",
+      "@react-native-google-signin/google-signin"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "6f1ce0c7-17e2-4602-bafa-b67e4dfec70a"
+      }
+    },
+    "owner": "lokhitkrishna"
   }
 }

@@ -52,7 +52,7 @@ describe('Auth & Users API', () => {
           name: 'Test Visitor',
           email: VISITOR_EMAIL,
           passwordHash,
-          role: Role.VISITOR,
+          role: Role.USER,
           isActive: true,
         },
       }),
@@ -61,7 +61,7 @@ describe('Auth & Users API', () => {
           name: 'Test Viewer',
           email: VIEWER_EMAIL,
           passwordHash,
-          role: Role.VIEWER,
+          role: Role.USER,
           isActive: true,
         },
       }),
@@ -70,7 +70,7 @@ describe('Auth & Users API', () => {
           name: 'Inactive User',
           email: INACTIVE_EMAIL,
           passwordHash,
-          role: Role.VISITOR,
+          role: Role.USER,
           isActive: false,
         },
       }),
@@ -201,7 +201,7 @@ describe('Auth & Users API', () => {
     expect(refreshAfterLogout.status).toBe(401);
   });
 
-  it('forbids VISITOR and VIEWER from POST /users and GET /users with 403', async () => {
+  it('forbids USER from POST /users and GET /users with 403', async () => {
     const [visitorLogin, viewerLogin] = await Promise.all([
       request(app).post('/api/v1/auth/login').send({
         email: VISITOR_EMAIL,
@@ -224,7 +224,7 @@ describe('Auth & Users API', () => {
           name: 'Blocked',
           email: `blocked1${TEST_DOMAIN}`,
           password: PASSWORD,
-          role: 'VISITOR',
+          role: 'USER',
         }),
       request(app).get('/api/v1/users').set('Authorization', `Bearer ${visitorToken}`),
       request(app)
@@ -234,7 +234,7 @@ describe('Auth & Users API', () => {
           name: 'Blocked',
           email: `blocked2${TEST_DOMAIN}`,
           password: PASSWORD,
-          role: 'VISITOR',
+          role: 'USER',
         }),
       request(app).get('/api/v1/users').set('Authorization', `Bearer ${viewerToken}`),
     ]);
@@ -253,7 +253,7 @@ describe('Auth & Users API', () => {
         name: 'Created Field User',
         email: `created${TEST_DOMAIN}`,
         password: PASSWORD,
-        role: 'VISITOR',
+        role: 'USER',
       });
 
     expect(createRes.status).toBe(201);

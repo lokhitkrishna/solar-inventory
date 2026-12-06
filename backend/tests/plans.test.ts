@@ -46,7 +46,7 @@ describe('Planned Installation API', () => {
           name: 'Plans Visitor',
           email: `visitor${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VISITOR,
+          role: Role.USER,
         },
       }),
       prisma.user.create({
@@ -54,14 +54,14 @@ describe('Planned Installation API', () => {
           name: 'Plans Viewer',
           email: `viewer${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VIEWER,
+          role: Role.USER,
         },
       }),
     ]);
 
     adminToken = signAccessToken({ sub: admin.id, role: Role.ADMIN });
-    visitorToken = signAccessToken({ sub: visitor.id, role: Role.VISITOR });
-    viewerToken = signAccessToken({ sub: viewer.id, role: Role.VIEWER });
+    visitorToken = signAccessToken({ sub: visitor.id, role: Role.USER });
+    viewerToken = signAccessToken({ sub: viewer.id, role: Role.USER });
 
     const site = await prisma.site.create({
       data: {
@@ -216,7 +216,7 @@ describe('Planned Installation API', () => {
     expect(currentRows).toHaveLength(1);
   });
 
-  it('forbids VISITOR and VIEWER on writes (403) while allowing reads (200)', async () => {
+  it('forbids USER on writes (403) while allowing reads (200)', async () => {
     const [vPatch, vwPatch, vRead, vwRead] = await Promise.all([
       request(app)
         .patch(`/api/v1/buildings/${buildingId}/planned-installation`)

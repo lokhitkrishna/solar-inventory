@@ -125,6 +125,7 @@ api.interceptors.response.use(
 
     const isAuthEndpoint =
       url.includes('/auth/login') ||
+      url.includes('/auth/google') ||
       url.includes('/auth/refresh') ||
       url.includes('/auth/logout');
 
@@ -161,6 +162,13 @@ export async function loginRequest(email: string, password: string): Promise<Aut
   const response = await api.post<ApiSuccessEnvelope<AuthResponseData>>('/auth/login', {
     email,
     password,
+  });
+  return response.data.data;
+}
+
+export async function googleLoginRequest(idToken: string): Promise<AuthResponseData> {
+  const response = await api.post<ApiSuccessEnvelope<AuthResponseData>>('/auth/google', {
+    idToken,
   });
   return response.data.data;
 }

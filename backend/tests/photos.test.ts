@@ -52,7 +52,7 @@ describe('Photos & Storage API', () => {
           name: 'Photo Visitor 1',
           email: `visitor1${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VISITOR,
+          role: Role.USER,
         },
       }),
       prisma.user.create({
@@ -60,7 +60,7 @@ describe('Photos & Storage API', () => {
           name: 'Photo Visitor 2',
           email: `visitor2${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VISITOR,
+          role: Role.USER,
         },
       }),
       prisma.user.create({
@@ -68,14 +68,14 @@ describe('Photos & Storage API', () => {
           name: 'Photo Viewer',
           email: `viewer${TEST_DOMAIN}`,
           passwordHash,
-          role: Role.VIEWER,
+          role: Role.USER,
         },
       }),
     ]);
 
-    visitor1Token = signAccessToken({ sub: visitor1.id, role: Role.VISITOR });
-    visitor2Token = signAccessToken({ sub: visitor2.id, role: Role.VISITOR });
-    viewerToken = signAccessToken({ sub: viewer.id, role: Role.VIEWER });
+    visitor1Token = signAccessToken({ sub: visitor1.id, role: Role.USER });
+    visitor2Token = signAccessToken({ sub: visitor2.id, role: Role.USER });
+    viewerToken = signAccessToken({ sub: viewer.id, role: Role.USER });
 
     const site = await prisma.site.create({
       data: {

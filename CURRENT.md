@@ -97,6 +97,7 @@ npm test
 |---|---|---|---|
 | GET | `/api/v1/health` | Public | 1 |
 | POST | `/api/v1/auth/login` | Public (rate-limited) | 2 |
+| POST | `/api/v1/auth/google` | Public (rate-limited) | Google sign-in |
 | POST | `/api/v1/auth/refresh` | Public (rate-limited) | 2 |
 | POST | `/api/v1/auth/logout` | Public | 2 |
 | GET | `/api/v1/auth/me` | Authenticated | 2 |
@@ -120,7 +121,7 @@ npm test
 | PATCH | `/api/v1/buildings/:id/planned-installation` | `ADMIN` | 4 |
 | GET | `/api/v1/buildings/:id/planned-installation/history` | Authenticated | 4 |
 | GET | `/api/v1/buildings/:id/planned-installation/versions/:version` | Authenticated | 4 |
-| POST | `/api/v1/visits` | `ADMIN`, `VISITOR` | 5 |
+| POST | `/api/v1/visits` | `ADMIN`, `USER` | 5 |
 | GET | `/api/v1/visits` | Authenticated | 5 |
 | GET | `/api/v1/visits/:id` | Authenticated | 5 |
 | PATCH | `/api/v1/visits/:id` | Owner (`DRAFT` only) | 5 |
@@ -149,8 +150,8 @@ npm test
 | GET | `/api/v1/reports/buildings/:id/excel` | Authenticated | 7 |
 | GET | `/api/v1/reports/visits/:id/excel` | Authenticated | 7 |
 | GET | `/api/v1/reports/buildings/:id/photos` | Authenticated | 7 |
-| POST | `/api/v1/sync/visits` | `ADMIN`, `VISITOR` | 8B |
-| POST | `/api/v1/sync/photos` | `ADMIN`, `VISITOR` | 8B |
+| POST | `/api/v1/sync/visits` | `ADMIN`, `USER` | 8B |
+| POST | `/api/v1/sync/photos` | `ADMIN`, `USER` | 8B |
 | GET | `/api/v1/sync/status` | Authenticated | 8B |
 
 ## Decisions log
@@ -168,6 +169,9 @@ npm test
 -
 
 ## Known issues / tech debt
+- Google sign-in works only in a development/preview/production build (native module), not in Expo Go; there the Google button is hidden. Needs a device check after `npx eas build --profile development -p android`.
+- Google Auth Platform is in Testing mode: every user's Gmail must also be added as a Google test user.
+- When publishing to Play Store, add the Play signing SHA-1 as another Android OAuth client.
 - Phases 5, 6, 8A, 8B have not been verified on a real phone (camera, GPS, offline, sync).
 - Mobile Jest prints "A worker process has failed to exit gracefully" (an open handle leaks in some test); tests still pass.
 - Phase 9 gaps still open: authorization matrix test (every endpoint x role), `render.yaml` + deployment doc, backup/restore and photo-retention docs, Postman collection, device test checklist, user guide, `seed:demo-full`, richer web page (building page, visit history, gallery, httpOnly refresh cookie).
@@ -177,6 +181,7 @@ npm test
 - Human verification on physical Android device / emulator and production deployment to Render + Neon + EAS Build.
 
 ## Changelog (newest first)
+- 2026-12-06: Roles merged + Google sign-in. Migration `20261206120000_merge_roles_google_sub` maps VISITOR/VIEWER -> USER and adds `users.google_sub`. New `POST /api/v1/auth/google` (google-auth-library verifies the ID token against GOOGLE_CLIENT_ID; only existing active users, verified email, links googleSub on first use, refuses a different Google account for an already-linked user; rate limited). Mobile: `@react-native-google-signin/google-signin` button (hidden in Expo Go), env `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`. Web: Google Identity Services button, env `VITE_GOOGLE_CLIENT_ID`. Checks: backend typecheck/lint OK, 37/37 tests; mobile typecheck/lint OK, 24/24 tests; web build OK; live `/auth/google` with a fake token -> 401, password login -> 200.
 - 2026-12-06: Fix admin login — diagnosis: backend login with .env credentials returned 200, so the phone failure was input (case/spaces). Mobile login now trims and lowercases email, disables autocapitalize/autocorrect on password, adds Show/Hide password toggle. Added `npm run reset:admin-password` (Argon2id, revokes refresh tokens, reactivates, audit log, refuses production without `--force`). Backend refuses to start with `STORAGE_DRIVER=local` in production. Checks: backend typecheck/lint OK, 32/32 tests; mobile typecheck/lint OK, 20/20 tests; curl login with " Admin@Solar.local " → 200.
 - 2026-11-28: Phase 9 completed — added `backend/Dockerfile`, `mobile/eas.json`, deployment docs in `README.md`, and passed full monorepo QA (`backend` 31/31, `mobile` 18/18, `web` Vite build).
 - 2026-11-28: Phase 8B completed — added `/sync/visits`, `/sync/photos`, `/sync/status`, mobile `syncEngine.ts`, and `SyncQueueScreen.tsx`.

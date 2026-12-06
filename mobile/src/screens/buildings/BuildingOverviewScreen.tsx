@@ -240,7 +240,7 @@ export function BuildingOverviewScreen({ route, navigation }: Props) {
         )}
       </Card>
 
-      <RoleGate roles={['ADMIN', 'VISITOR']}>
+      <RoleGate roles={['ADMIN', 'USER']}>
         <Button
           title="Start New Visit"
           onPress={() => startVisitMutation.mutate()}

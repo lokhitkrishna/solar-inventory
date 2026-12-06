@@ -29,21 +29,13 @@ describe('RoleGate', () => {
     expect(queryByText('Admin Only Content')).toBeTruthy();
   });
 
-  it('hides children for VISITOR and VIEWER when only ADMIN is allowed', async () => {
-    mockCurrentRole = 'VISITOR';
-    const visitorRender = await render(
+  it('hides children for USER when only ADMIN is allowed', async () => {
+    mockCurrentRole = 'USER';
+    const userRender = await render(
       <RoleGate roles={['ADMIN']}>
         <Text>Admin Only Content</Text>
       </RoleGate>,
     );
-    expect(visitorRender.queryByText('Admin Only Content')).toBeNull();
-
-    mockCurrentRole = 'VIEWER';
-    const viewerRender = await render(
-      <RoleGate roles={['ADMIN']}>
-        <Text>Admin Only Content</Text>
-      </RoleGate>,
-    );
-    expect(viewerRender.queryByText('Admin Only Content')).toBeNull();
+    expect(userRender.queryByText('Admin Only Content')).toBeNull();
   });
 });

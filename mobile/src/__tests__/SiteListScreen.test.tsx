@@ -6,7 +6,7 @@ import * as api from '../services/api';
 
 jest.mock('../context/AuthContext', () => ({
   useAuth: () => ({
-    user: { id: '1', name: 'Visitor', email: 'v@solar.local', role: 'VISITOR' },
+    user: { id: '1', name: 'Visitor', email: 'v@solar.local', role: 'USER' },
     status: 'authenticated',
     login: jest.fn(),
     logout: jest.fn(),

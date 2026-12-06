@@ -7,6 +7,7 @@ import {
   hashRefreshToken,
   signAccessToken,
 } from '../utils/jwt';
+import { verifyGoogleIdToken } from '../utils/googleVerifier';
 import { verifyPassword } from '../utils/password';
 import { writeAudit } from './audit.service';
 
@@ -57,6 +58,16 @@ export async function loginUser(
     throw genericError;
   }
 
+  return issueSession(user, deviceId, 'password');
+}
+
+type SessionUser = Pick<AuthUserDto, 'id' | 'name' | 'email' | 'role'>;
+
+async function issueSession(
+  user: SessionUser,
+  deviceId: string | undefined,
+  method: 'password' | 'google',
+): Promise<AuthTokensResult> {
   const refreshToken = generateOpaqueRefreshToken();
   const tokenHash = hashRefreshToken(refreshToken);
 
@@ -77,7 +88,7 @@ export async function loginUser(
           action: 'ADMIN_LOGIN',
           entityType: 'USER',
           entityId: user.id,
-          changes: { deviceId: deviceId ?? null },
+          changes: { deviceId: deviceId ?? null, method },
         },
         tx,
       );
@@ -96,6 +107,68 @@ export async function loginUser(
       role: user.role,
     },
   };
+}
+
+/**
+ * Sign in with a Google ID token. Only users the admin has already created
+ * (matched by verified email, then pinned to the Google account id) may sign in.
+ */
+export async function loginWithGoogle(
+  idToken: string,
+  deviceId?: string,
+): Promise<AuthTokensResult> {
+  if (!env.GOOGLE_CLIENT_ID) {
+    throw new AppError(503, 'GOOGLE_NOT_CONFIGURED', 'Google sign-in is not configured');
+  }
+  const genericError = new AppError(
+    401,
+    'INVALID_CREDENTIALS',
+    'This Google account is not registered. Ask your administrator to add it.',
+  );
+
+  const identity = await verifyGoogleIdToken(idToken);
+  if (!identity || !identity.emailVerified) {
+    throw genericError;
+  }
+  const email = identity.email.trim().toLowerCase();
+  const select = {
+    id: true,
+    name: true,
+    email: true,
+    role: true,
+    isActive: true,
+    googleSub: true,
+  } as const;
+
+  let user = await prisma.user.findUnique({ where: { googleSub: identity.sub }, select });
+  if (!user) {
+    user = await prisma.user.findUnique({ where: { email }, select });
+    // An account already linked to a different Google id must not be taken over.
+    if (user && user.googleSub && user.googleSub !== identity.sub) {
+      throw genericError;
+    }
+  }
+  if (!user || !user.isActive) {
+    throw genericError;
+  }
+
+  if (!user.googleSub) {
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: user.id }, data: { googleSub: identity.sub } });
+      await writeAudit(
+        {
+          userId: user.id,
+          action: 'GOOGLE_LINKED',
+          entityType: 'USER',
+          entityId: user.id,
+          changes: { email },
+        },
+        tx,
+      );
+    });
+  }
+
+  return issueSession(user, deviceId, 'google');
 }
 
 export async function refreshSession(

@@ -15,7 +15,7 @@ Case-study facts (these are the real requirements):
 - The app must be simple and user-friendly for non-technical field staff.
 
 ### Core workflow
-Admin creates users -> Admin creates a site and its buildings -> Admin enters planned installation data -> Visitor selects a building -> app loads the existing plan -> Visitor records actual quantities and remarks -> Visitor captures photographs and GPS -> Visitor submits a new visit record -> Admin/Viewer reviews history and downloads reports.
+Admin creates users -> Admin creates a site and its buildings -> Admin enters planned installation data -> User selects a building -> app loads the existing plan -> User records actual quantities and remarks -> User captures photographs and GPS -> User submits a new visit record -> Admin/User reviews history and downloads reports.
 Most important design decision: keep planned data separate from visit records and never overwrite previous visits.
 
 ## 2. Final tech stack
@@ -57,15 +57,19 @@ Most important design decision: keep planned data separate from visit records an
 15. TypeScript strict. No `any` unless justified by a comment.
 
 ## 5. Permission matrix
-| Action | ADMIN | VISITOR | VIEWER |
-|---|---|---|---|
-| Manage users | yes | no | no |
-| Create/edit/archive sites and buildings | yes | no | no |
-| Create/revise planned installation | yes | no | no |
-| View sites, buildings, plans, visits, photos, dashboard | yes | yes | yes |
-| Create a visit | yes | yes | no |
-| Edit / add photos to / submit a visit | only if it is their own DRAFT visit | only if it is their own DRAFT visit | no |
-| Download reports and photo ZIPs | yes | yes | yes |
+Two roles only (2026-12-06: VISITOR and VIEWER merged into USER; there is no read-only role).
+
+| Action | ADMIN | USER |
+|---|---|---|
+| Manage users | yes | no |
+| Create/edit/archive sites and buildings | yes | no |
+| Create/revise planned installation | yes | no |
+| View sites, buildings, plans, visits, photos, dashboard | yes | yes |
+| Create a visit | yes | yes |
+| Edit / add photos to / submit a visit | only if it is their own DRAFT visit | only if it is their own DRAFT visit |
+| Download reports and photo ZIPs | yes | yes |
+
+Sign-in: email + password, or "Sign in with Google" (POST /auth/google with a Google ID token). Google sign-in never creates accounts: the verified Google email must match a user the admin already created and is active; on first use the user's googleSub is stored and later Google sign-ins must match it.
 
 ## 6. API conventions
 - Base path /api/v1. Success: { "success": true, "message": "...", "data": ... }.
@@ -76,11 +80,11 @@ Most important design decision: keep planned data separate from visit records an
 ## 7. UI conventions
 - Light neutral background #F7F9FB, navy text #0B2545, solar-green accent #2E9E5B, warning #E0A100, error #C0392B.
 - Minimum 48dp tap targets, large fonts, minimal typing (steppers, pickers, sensible defaults, prefilled planned quantities).
-- Bottom tabs: Home, Sites, Visits, Profile. Admin-only items (Users, Planned installation edit) appear only for ADMIN. VIEWER never sees edit/submit actions.
+- Bottom tabs: Home, Sites, Visits, Profile. Admin-only items (Users, Planned installation edit) appear only for ADMIN.
 - Every screen has loading, empty and error states. Show offline/sync status clearly.
 
 ## 8. Target data model (create each table in the phase that needs it)
-- users: id uuid, name, email unique lowercase, passwordHash, role ADMIN|VISITOR|VIEWER, isActive, timestamps
+- users: id uuid, name, email unique lowercase, passwordHash, googleSub unique nullable, role ADMIN|USER, isActive, timestamps
 - refresh_tokens: id, userId, tokenHash unique, deviceId, expiresAt, revokedAt, replacedById, createdAt
 - sites: id, siteCode unique, institutionName, address, city, state, latitude, longitude, status ACTIVE|COMPLETED|INACTIVE, archivedAt, createdById, timestamps
 - buildings: id, siteId, buildingCode, buildingName, description, status NOT_STARTED|IN_PROGRESS|COMPLETED|ON_HOLD, archivedAt, timestamps; unique(siteId, buildingCode)
@@ -130,7 +134,7 @@ Design direction: light neutral background, navy text, restrained solar-green hi
 10. Visit history: chronological visits, progress, date, photos, comparison.
 11. Reports: select site/building/visit; export Excel and photo archive.
 12. Profile/settings: role, password change, sync queue, logout.
-Bottom navigation: Home (dashboard and summary), Sites (institution and building discovery), Visits (history and drafts), Profile (account and sync settings). Admin-only navigation additionally exposes user management and planned installation management. Viewers see read-only screens with no edit/submit actions.
+Bottom navigation: Home (dashboard and summary), Sites (institution and building discovery), Visits (history and drafts), Profile (account and sync settings). Admin-only navigation additionally exposes user management and planned installation management.
 
 ## 12. Folder structure
 Monorepo. The current workspace folder IS the repo root (do not create a parent or nested project folder). Inside it: {mobile, backend, web, docs, README.md, CURRENT.md, .gitignore}

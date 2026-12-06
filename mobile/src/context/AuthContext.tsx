@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import {
   clearStoredRefreshToken,
   getStoredRefreshToken,
+  googleLoginRequest,
   loginRequest,
   logoutRequest,
   refreshRequest,
@@ -9,6 +10,7 @@ import {
   setOnLogoutCallback,
   setStoredRefreshToken,
 } from '../services/api';
+import { getGoogleIdToken, signOutGoogle } from '../services/googleSignIn';
 import { AuthUser } from '../types/auth';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
@@ -17,6 +19,8 @@ interface AuthContextValue {
   user: AuthUser | null;
   status: AuthStatus;
   login: (email: string, password: string) => Promise<void>;
+  /** Opens the Google account picker; resolves after sign-in, rejects on error or cancel. */
+  loginWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -79,6 +83,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setStatus('authenticated');
   }, []);
 
+  const loginWithGoogle = useCallback(async () => {
+    const idToken = await getGoogleIdToken();
+    const data = await googleLoginRequest(idToken);
+    setAccessToken(data.accessToken);
+    await setStoredRefreshToken(data.refreshToken);
+    setUser(data.user);
+    setStatus('authenticated');
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       const storedRefresh = await getStoredRefreshToken();
@@ -88,12 +101,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore network errors during logout; clear local session regardless
     } finally {
+      await signOutGoogle();
       await clearSession();
     }
   }, [clearSession]);
 
   return (
-    <AuthContext.Provider value={{ user, status, login, logout }}>
+    <AuthContext.Provider value={{ user, status, login, loginWithGoogle, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -87,8 +87,8 @@ describe('PlannedInstallationScreen', () => {
     });
   });
 
-  it('hides edit and save controls in read-only mode for VISITOR', async () => {
-    mockRole = 'VISITOR';
+  it('hides edit and save controls in read-only mode for USER', async () => {
+    mockRole = 'USER';
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });

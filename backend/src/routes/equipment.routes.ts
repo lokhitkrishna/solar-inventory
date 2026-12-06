@@ -10,5 +10,5 @@ export const equipmentRouter = Router();
 
 equipmentRouter.use(authenticate);
 
-equipmentRouter.patch('/:id', requireRole(Role.ADMIN, Role.VISITOR), handleUpdateObservation);
-equipmentRouter.delete('/:id', requireRole(Role.ADMIN, Role.VISITOR), handleDeleteObservation);
+equipmentRouter.patch('/:id', requireRole(Role.ADMIN, Role.USER), handleUpdateObservation);
+equipmentRouter.delete('/:id', requireRole(Role.ADMIN, Role.USER), handleDeleteObservation);
