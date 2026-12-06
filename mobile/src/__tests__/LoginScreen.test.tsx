@@ -41,4 +41,26 @@ describe('LoginScreen', () => {
       expect(mockLogin).toHaveBeenCalledWith('admin@solar.local', 'Password123!');
     });
   });
+
+  it('trims and lowercases the email, keeps password exact', async () => {
+    mockLogin.mockResolvedValueOnce(undefined);
+    const { getByTestId } = await render(<LoginScreen />);
+
+    await fireEvent.changeText(getByTestId('login-email-input'), '  Admin@Solar.Local ');
+    await fireEvent.changeText(getByTestId('login-password-input'), 'ChangeMe123!');
+    await fireEvent.press(getByTestId('login-submit-button'));
+
+    await waitFor(() => {
+      expect(mockLogin).toHaveBeenCalledWith('admin@solar.local', 'ChangeMe123!');
+    });
+  });
+
+  it('toggles password visibility', async () => {
+    const { getByTestId, getByText } = await render(<LoginScreen />);
+
+    expect(getByTestId('login-password-input').props.secureTextEntry).toBe(true);
+    await fireEvent.press(getByTestId('login-toggle-password'));
+    expect(getByTestId('login-password-input').props.secureTextEntry).toBe(false);
+    expect(getByText('Hide password')).toBeTruthy();
+  });
 });

@@ -88,6 +88,14 @@ describe('Auth & Users API', () => {
     await prisma.$disconnect();
   });
 
+  it('accepts email with different case and surrounding spaces', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: `  ${ADMIN_EMAIL.toUpperCase()} `, password: PASSWORD });
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.email).toBe(ADMIN_EMAIL);
+  });
+
   it('logs in with valid credentials and never exposes passwordHash', async () => {
     const res = await request(app).post('/api/v1/auth/login').send({
       email: ADMIN_EMAIL,

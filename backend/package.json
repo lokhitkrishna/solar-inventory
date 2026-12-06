@@ -14,7 +14,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "seed:admin": "tsx prisma/seed.ts",
-    "seed:demo-sites": "tsx prisma/seedDemoSites.ts"
+    "seed:demo-sites": "tsx prisma/seedDemoSites.ts",
+    "reset:admin-password": "tsx prisma/resetAdminPassword.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",

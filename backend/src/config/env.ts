@@ -49,4 +49,9 @@ if (!parsed.success) {
   process.exit(1);
 }
 
+if (parsed.data.NODE_ENV === 'production' && parsed.data.STORAGE_DRIVER === 'local') {
+  console.error('Invalid environment: STORAGE_DRIVER=local is not allowed in production (use s3).');
+  process.exit(1);
+}
+
 export const env = parsed.data;

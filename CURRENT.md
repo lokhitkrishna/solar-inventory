@@ -168,12 +168,16 @@ npm test
 -
 
 ## Known issues / tech debt
--
+- Phases 5, 6, 8A, 8B have not been verified on a real phone (camera, GPS, offline, sync).
+- Mobile Jest prints "A worker process has failed to exit gracefully" (an open handle leaks in some test); tests still pass.
+- Phase 9 gaps still open: authorization matrix test (every endpoint x role), `render.yaml` + deployment doc, backup/restore and photo-retention docs, Postman collection, device test checklist, user guide, `seed:demo-full`, richer web page (building page, visit history, gallery, httpOnly refresh cookie).
+- Dev admin password `ChangeMe123!` must be changed before real use.
 
 ## Next up
 - Human verification on physical Android device / emulator and production deployment to Render + Neon + EAS Build.
 
 ## Changelog (newest first)
+- 2026-12-06: Fix admin login — diagnosis: backend login with .env credentials returned 200, so the phone failure was input (case/spaces). Mobile login now trims and lowercases email, disables autocapitalize/autocorrect on password, adds Show/Hide password toggle. Added `npm run reset:admin-password` (Argon2id, revokes refresh tokens, reactivates, audit log, refuses production without `--force`). Backend refuses to start with `STORAGE_DRIVER=local` in production. Checks: backend typecheck/lint OK, 32/32 tests; mobile typecheck/lint OK, 20/20 tests; curl login with " Admin@Solar.local " → 200.
 - 2026-11-28: Phase 9 completed — added `backend/Dockerfile`, `mobile/eas.json`, deployment docs in `README.md`, and passed full monorepo QA (`backend` 31/31, `mobile` 18/18, `web` Vite build).
 - 2026-11-28: Phase 8B completed — added `/sync/visits`, `/sync/photos`, `/sync/status`, mobile `syncEngine.ts`, and `SyncQueueScreen.tsx`.
 - 2026-11-28: Phase 8A completed — added `expo-sqlite` schema & local DB repository, `@react-native-community/netinfo`, and `OfflineBanner`.

@@ -9,7 +9,11 @@ import { useAuth } from '../../context/AuthContext';
 import { colors, layout, spacing, typography } from '../../theme';
 
 const loginFormSchema = z.object({
-  email: z.string().trim().email('Enter a valid email address'),
+  email: z
+    .string()
+    .trim()
+    .email('Enter a valid email address')
+    .transform((v) => v.toLowerCase()),
   password: z.string().min(1, 'Password is required'),
 });
 
@@ -19,6 +23,7 @@ export function LoginScreen() {
   const { login } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const [forgotNotice, setForgotNotice] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     control,
@@ -91,7 +96,9 @@ export function LoginScreen() {
             <Input
               label="Password"
               placeholder="Enter your password"
-              secureTextEntry
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
               value={value}
               onBlur={onBlur}
               onChangeText={onChange}
@@ -100,6 +107,17 @@ export function LoginScreen() {
             />
           )}
         />
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setShowPassword((prev) => !prev)}
+          style={styles.forgotButton}
+          testID="login-toggle-password"
+        >
+          <Text style={styles.forgotText}>
+            {showPassword ? 'Hide password' : 'Show password'}
+          </Text>
+        </Pressable>
 
         <Button
           title="Sign In"
